@@ -32,6 +32,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# 서비스 계정 키 파일은 절대 커밋하지 않는다
+*service-account*.json
 
 # vercel
 .vercel
