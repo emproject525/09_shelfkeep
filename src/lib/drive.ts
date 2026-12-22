@@ -125,12 +125,25 @@ export async function getCoverImageId(workId: string): Promise<string | null> {
 export async function openImage(
   fileId: string,
 ): Promise<{ stream: ReadableStream<Uint8Array>; mimeType: string } | null> {
-  const source = getDriveSource();
-  const file = await source.getFile(fileId);
+  const meta = await getImageMeta(fileId);
+  if (!meta) {
+    return null;
+  }
+  return { stream: await getDriveSource().download(fileId), mimeType: meta.mimeType };
+}
+
+/**
+ * 루트 하위 이미지인지 확인한 결과(MIME). 이미지마다 드는 Drive 메타데이터 요청을 줄이려고 캐시한다.
+ * 스트림(본문)은 크고 직렬화할 수 없어서 캐시하지 않는다.
+ */
+async function getImageMeta(fileId: string): Promise<{ mimeType: string } | null> {
+  'use cache';
+  cacheLife('hours');
+  const file = await getDriveSource().getFile(fileId);
   if (!file || !isImage(file) || !(await isUnderRoot(file))) {
     return null;
   }
-  return { stream: await source.download(fileId), mimeType: file.mimeType };
+  return { mimeType: file.mimeType };
 }
 
 /** 이미지 → 회차/작품 → 루트 순으로 최대 2단계 위까지 확인한다. */

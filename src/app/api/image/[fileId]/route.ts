@@ -22,8 +22,9 @@ export async function GET(_request: NextRequest, { params }: RouteContext<'/api/
   return new NextResponse(image.stream, {
     headers: {
       'Content-Type': image.mimeType,
-      // private: 브라우저에만 캐시하고 CDN 등 공유 캐시에는 남기지 않는다.
-      'Cache-Control': 'private, max-age=86400',
+      // private: 브라우저에만 캐시하고 CDN 등 공유 캐시에는 남기지 않는다 (로그인 확인을 건너뛰게 되므로).
+      // 캡처 이미지는 바뀌지 않으므로 1년 + immutable: 한 번 본 이미지는 서버에 다시 묻지 않는다.
+      'Cache-Control': 'private, max-age=31536000, immutable',
     },
   });
 }

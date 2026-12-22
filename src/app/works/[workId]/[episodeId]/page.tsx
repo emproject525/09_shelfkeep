@@ -80,8 +80,25 @@ async function Viewer({ params }: { params: Params }) {
       </main>
 
       <EpisodeNav workId={workId} prev={prev} next={next} />
+      {next && (
+        <Suspense fallback={null}>
+          <PrefetchEpisode workId={workId} episodeId={next.id} />
+        </Suspense>
+      )}
     </>
   );
+}
+
+/** 다음 화 앞부분 이미지를 남는 시간에 미리 받아 브라우저 캐시에 넣어둔다. */
+const PREFETCH_COUNT = 3;
+
+async function PrefetchEpisode({ workId, episodeId }: { workId: string; episodeId: string }) {
+  const result = await getEpisodeImages(workId, episodeId);
+  return result?.images
+    .slice(0, PREFETCH_COUNT)
+    .map((image) => (
+      <link key={image.id} rel="prefetch" as="image" href={`/api/image/${image.id}`} />
+    ));
 }
 
 function EpisodeNav({ workId, prev, next }: { workId: string; prev?: Episode; next?: Episode }) {

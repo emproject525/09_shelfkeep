@@ -61,8 +61,13 @@ docs/                        문서 (SSOT)
 - Cache Components 사용: 세션과 `params` 를 읽는 부분은 `<Suspense>` 안에서 스트리밍한다.
   - 그래서 `notFound()` 가 스트리밍 중에 호출되면 **HTTP 상태는 200** 이고 화면만 not-found 로 바뀐다.
 - 드라이브 조회 함수는 `'use cache'` 로 서버 메모리에 캐시한다.
-  - 목록/작품/회차: `cacheLife('minutes')`, 표지/부모 폴더: `cacheLife('hours')`
+  - 목록/작품/회차: `cacheLife('minutes')`, 표지/부모 폴더/이미지 확인 결과(`getImageMeta`): `cacheLife('hours')`
+  - 이미지 본문(바이트)은 서버에 캐시하지 않는다. 크고, 서버리스 메모리 캐시는 오래 남지 않는다.
   - 캐시 키는 폴더 id 만 쓴다 (비밀값을 넣지 않는다).
   - 서버리스에서는 인스턴스별 best-effort 캐시다.
-- 이미지 응답: `Cache-Control: private` (브라우저만 캐시, CDN 저장 금지). 이미지 1일, 표지 1시간.
+- 이미지 응답: `Cache-Control: private` (브라우저만 캐시, CDN 저장 금지 — CDN 에 남으면 로그인 확인을 건너뛴다).
+  - 이미지: `private, max-age=31536000, immutable` (1년). 캡처 이미지는 바뀌지 않는다는 전제. Drive 에서 같은 파일 id 의 내용을 바꾸면 이미 본 브라우저에는 옛 이미지가 남는다.
+  - 표지: 1시간 (cover.* 추가·교체가 반영되도록).
+- 이미지 주소는 항상 같은 출처의 `/api/image/<fileId>` 다. Drive 주소는 브라우저에 노출되지 않으므로 캐시 키와 기간을 이 서버가 정한다.
+- 뷰어는 다음 화 앞 3장을 `<link rel="prefetch">` 로 미리 받아 브라우저 캐시에 넣는다.
 - 이미지는 인증 쿠키가 필요해서 `next/image` 최적화를 쓰지 않고 `<img>` 를 쓴다.

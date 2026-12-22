@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inconsolata } from 'next/font/google';
 import localFont from 'next/font/local';
+import { ImageGuard } from '@/components/ImageGuard';
 import './globals.css';
 
 // 모든 텍스트는 Pretendard 하나로 고정한다. 가변 폰트 한 파일로 모든 굵기를 쓴다.
@@ -36,7 +37,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="ko" className={`${pretendard.variable} ${inconsolata.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <ImageGuard />
+        {children}
+      </body>
     </html>
   );
 }

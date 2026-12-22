@@ -98,6 +98,30 @@ test.describe('서재', () => {
 });
 
 test.describe('뷰어', () => {
+  test('다음 화 앞부분 이미지를 미리 받아둔다', async ({ page }) => {
+    await page.goto(`/works/${FAKE.webtoon.id}/${FAKE.episodes.ep1}`);
+    // 2화의 이미지는 1장
+    await expect(page.locator('link[rel="prefetch"][as="image"]')).toHaveAttribute(
+      'href',
+      '/api/image/fakeimg02_01',
+    );
+  });
+
+  test('이미지는 우클릭 메뉴와 드래그가 막혀 있다', async ({ page }) => {
+    await page.goto(`/works/${FAKE.webtoon.id}/${FAKE.episodes.ep1}`);
+    const img = page.getByRole('main').getByRole('img').first();
+    await expect(img).toBeVisible();
+    const prevented = await img.evaluate((el) =>
+      ['contextmenu', 'dragstart'].map((type) => {
+        const event = new MouseEvent(type, { bubbles: true, cancelable: true });
+        el.dispatchEvent(event);
+        return event.defaultPrevented;
+      }),
+    );
+    expect(prevented).toEqual([true, true]);
+    await expect(img).toHaveCSS('user-select', 'none');
+  });
+
   test('회차 이미지를 불러오고 다음/이전화로 이동한다', async ({ page }) => {
     await page.goto(`/works/${FAKE.webtoon.id}/${FAKE.episodes.ep1}`);
     const images = page.getByRole('main').getByRole('img');
@@ -131,11 +155,11 @@ test.describe('뷰어', () => {
 });
 
 test.describe('이미지 API', () => {
-  test('루트 하위 이미지는 비공개 캐시로 응답한다', async ({ page }) => {
+  test('루트 하위 이미지는 브라우저 전용 1년 캐시로 응답한다', async ({ page }) => {
     const res = await page.request.get(`/api/image/${FAKE.imageInRoot}`);
     expect(res.status()).toBe(200);
     expect(res.headers()['content-type']).toBe('image/png');
-    expect(res.headers()['cache-control']).toContain('private');
+    expect(res.headers()['cache-control']).toBe('private, max-age=31536000, immutable');
   });
 
   test('루트 밖 이미지와 잘못된 id 는 404', async ({ page }) => {

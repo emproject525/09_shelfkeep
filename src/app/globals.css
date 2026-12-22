@@ -33,6 +33,13 @@ body {
   font-family: var(--font-sans);
 }
 
+/* 이미지 드래그·선택·롱프레스 저장 메뉴 막기. 우클릭은 ImageGuard 가 막는다. */
+img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
 ::selection {
   background: var(--accent);
   color: var(--paper);
