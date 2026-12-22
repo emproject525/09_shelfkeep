@@ -5,7 +5,7 @@ export function SiteHeader() {
     <header className="border-b border-ink">
       <div className="mx-auto flex h-14 max-w-6xl items-baseline justify-between gap-4 px-4 pt-4 sm:px-6">
         <Link href="/" className="flex items-baseline gap-2">
-          <span className="font-serif text-xl font-bold tracking-tight">shelfkeep</span>
+          <span className="text-xl font-bold tracking-tight">shelfkeep</span>
           <span className="hidden text-xs text-ink-soft sm:inline">개인 서재</span>
         </Link>
         <form action="/api/auth/logout" method="post">

@@ -1,14 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import { Gowun_Batang } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-// 제목용 명조. 한글 글리프가 커서 preload 하지 않고 필요한 글자만 내려받게 둔다.
-const gowun = Gowun_Batang({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  preload: false,
+// 모든 텍스트는 Pretendard 하나로 고정한다. 가변 폰트 한 파일로 모든 굵기를 쓴다.
+const pretendard = localFont({
+  src: '../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2',
+  weight: '45 920',
   display: 'swap',
-  variable: '--font-gowun',
+  variable: '--font-pretendard',
 });
 
 export const metadata: Metadata = {
@@ -21,12 +20,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#f5f1ea',
+  themeColor: '#ffffff',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="ko" className={`${gowun.variable} h-full antialiased`}>
+    <html lang="ko" className={`${pretendard.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

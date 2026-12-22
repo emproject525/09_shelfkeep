@@ -20,7 +20,7 @@ export function Cover({ workId, title, className = '' }: Props) {
     >
       {failed ? (
         <div className="absolute inset-2 flex items-start border border-rule p-3">
-          <span className="font-serif text-sm leading-snug break-keep text-ink-soft">{title}</span>
+          <span className="text-sm leading-snug break-keep text-ink-soft">{title}</span>
         </div>
       ) : (
         // 인증 쿠키가 필요한 이미지라 next/image 최적화 대신 일반 img 를 쓴다.

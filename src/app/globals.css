@@ -1,15 +1,15 @@
 @import 'tailwindcss';
 
 /*
- * 종이와 잉크. 오래된 책장 같은 톤을 목표로 한다.
+ * 흰 바탕과 잉크. 글꼴은 Pretendard 하나로 고정한다.
  * 장식(그라데이션, 큰 라운드, 블러)은 쓰지 않고 선(rule)과 여백으로 구분한다.
  */
 :root {
-  --paper: #f5f1ea;
-  --paper-deep: #ebe5d9;
+  --paper: #ffffff;
+  --paper-deep: #f3f1ed;
   --ink: #1f1c18;
   --ink-soft: #6b645b;
-  --rule: #d8cfc1;
+  --rule: #e2ddd5;
   --stamp: #a8432a;
 }
 
@@ -20,10 +20,7 @@
   --color-ink-soft: var(--ink-soft);
   --color-rule: var(--rule);
   --color-stamp: var(--stamp);
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR',
-    'Malgun Gothic', sans-serif;
-  --font-serif: var(--font-gowun), 'Apple Myungjo', 'Nanum Myeongjo', serif;
+  --font-sans: var(--font-pretendard), 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 body {

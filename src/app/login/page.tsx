@@ -12,8 +12,8 @@ export default function LoginPage({ searchParams }: PageProps<'/login'>) {
       <p className="text-xs tracking-[0.2em] text-ink-soft uppercase">Private Library</p>
 
       <section className="max-w-md py-16">
-        <h1 className="font-serif text-5xl font-bold tracking-tight sm:text-6xl">shelfkeep</h1>
-        <p className="mt-5 font-serif text-lg leading-relaxed text-ink-soft">
+        <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">shelfkeep</h1>
+        <p className="mt-5 text-lg leading-relaxed text-ink-soft">
           산 책은 내 책장에.
           <br />
           플랫폼이 사라져도 남는 나만의 서재.

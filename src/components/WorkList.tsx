@@ -16,7 +16,7 @@ export function WorkList({ works }: { works: Work[] }) {
   return (
     <>
       <div className="mb-8 flex flex-col gap-4 border-b border-rule pb-4 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="font-serif text-3xl font-bold sm:text-4xl">
+        <h1 className="text-3xl font-bold sm:text-4xl">
           서재
           <span className="ml-3 align-middle font-sans text-sm font-normal text-ink-soft">
             {works.length}편
@@ -36,7 +36,7 @@ export function WorkList({ works }: { works: Work[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="py-24 text-center font-serif text-ink-soft">
+        <p className="py-24 text-center text-ink-soft">
           {works.length === 0 ? '드라이브 폴더에 작품이 없습니다.' : '검색 결과가 없습니다.'}
         </p>
       ) : (

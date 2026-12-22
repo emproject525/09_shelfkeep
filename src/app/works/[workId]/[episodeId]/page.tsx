@@ -47,7 +47,7 @@ async function Viewer({ params }: { params: Params }) {
             ←
           </Link>
           <div className="flex min-w-0 flex-1 items-baseline gap-2">
-            <p className="truncate font-serif font-bold">{episode.name}</p>
+            <p className="truncate font-bold">{episode.name}</p>
             <p className="hidden truncate text-xs text-ink-soft sm:block">{work.work.name}</p>
           </div>
           <p className="shrink-0 text-xs text-ink-soft tabular-nums">
@@ -58,7 +58,7 @@ async function Viewer({ params }: { params: Params }) {
 
       <main className="mx-auto w-full max-w-3xl flex-1 bg-white">
         {images.length === 0 ? (
-          <p className="py-24 text-center font-serif text-ink-soft">이미지가 없습니다.</p>
+          <p className="py-24 text-center text-ink-soft">이미지가 없습니다.</p>
         ) : (
           // 세로 스크롤 웹툰처럼 이미지 사이 여백 없이 붙여서 보여준다.
           <div className="flex flex-col">
