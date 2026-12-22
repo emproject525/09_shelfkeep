@@ -35,6 +35,14 @@ test.describe('서재', () => {
     await page.getByRole('link', { name: new RegExp(FAKE.webtoon.name) }).click();
     await expect(page.getByRole('heading', { name: FAKE.webtoon.name })).toBeVisible();
     await expect(page.getByText('총 3화')).toBeVisible();
+    // info.txt 로 넣은 작품 정보
+    const info = page.getByRole('main').locator('dl');
+    await expect(info).toContainText('테스트 작가');
+    await expect(info).toContainText('테스트 플랫폼');
+    await expect(info.getByRole('link', { name: '@shelfkeep_test' })).toHaveAttribute(
+      'href',
+      'https://x.com/shelfkeep_test',
+    );
     const episodes = page.getByRole('main').getByRole('listitem');
     // 목차는 '순번 + 회차명' 으로 표시된다.
     await expect(episodes).toHaveText([/^01\s*1화$/, /^02\s*2화$/, /^03\s*10화$/]);

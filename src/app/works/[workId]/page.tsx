@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { Cover } from '@/components/Cover';
 import { Loading } from '@/components/Loading';
 import { SiteHeader } from '@/components/SiteHeader';
 import { requireUser } from '@/lib/auth';
 import { getWork, isDriveId } from '@/lib/drive';
+import type { WorkInfo } from '@/lib/types';
+import { twitterHandle } from '@/lib/work-info';
 
 export default function WorkPage({ params }: PageProps<'/works/[workId]'>) {
   return (
@@ -27,7 +29,7 @@ async function WorkDetail({ params }: Pick<PageProps<'/works/[workId]'>, 'params
   if (!result) {
     notFound();
   }
-  const { work, episodes } = result;
+  const { work, info, episodes } = result;
   const first = episodes[0];
   const digits = String(episodes.length).length;
 
@@ -44,9 +46,13 @@ async function WorkDetail({ params }: Pick<PageProps<'/works/[workId]'>, 'params
         <aside className="flex gap-5 md:w-56 md:shrink-0 md:flex-col">
           <Cover workId={work.id} title={work.name} className="w-28 shrink-0 sm:w-36 md:w-full" />
           <div className="flex min-w-0 flex-col justify-end gap-3 md:justify-start">
-            <h1 className="font-serif text-2xl leading-snug font-bold break-keep sm:text-3xl">
-              {work.name}
-            </h1>
+            <div>
+              {info.kind && <p className="mb-1 text-xs font-semibold text-stamp">{info.kind}</p>}
+              <h1 className="text-2xl leading-snug font-bold break-keep sm:text-3xl">
+                {work.name}
+              </h1>
+            </div>
+            <WorkInfoList info={info} />
             <p className="text-sm text-ink-soft">총 {episodes.length}화</p>
             {first && (
               <Link
@@ -60,9 +66,9 @@ async function WorkDetail({ params }: Pick<PageProps<'/works/[workId]'>, 'params
         </aside>
 
         <section className="min-w-0 flex-1">
-          <h2 className="border-b border-ink pb-2 font-serif text-lg font-bold">목차</h2>
+          <h2 className="border-b border-ink pb-2 text-lg font-bold">목차</h2>
           {episodes.length === 0 ? (
-            <p className="py-20 text-center font-serif text-ink-soft">회차가 없습니다.</p>
+            <p className="py-20 text-center text-ink-soft">회차가 없습니다.</p>
           ) : (
             <ol className="lg:columns-2 lg:gap-10">
               {episodes.map((episode, index) => (
@@ -71,7 +77,7 @@ async function WorkDetail({ params }: Pick<PageProps<'/works/[workId]'>, 'params
                     href={`/works/${work.id}/${episode.id}`}
                     className="group flex items-baseline gap-4 py-3 text-sm"
                   >
-                    <span className="w-8 shrink-0 font-serif text-ink-soft tabular-nums">
+                    <span className="w-8 shrink-0 text-ink-soft tabular-nums">
                       {String(index + 1).padStart(Math.max(2, digits), '0')}
                     </span>
                     <span className="min-w-0 flex-1 truncate group-hover:text-stamp group-hover:underline group-hover:underline-offset-4">
@@ -85,5 +91,50 @@ async function WorkDetail({ params }: Pick<PageProps<'/works/[workId]'>, 'params
         </section>
       </div>
     </>
+  );
+}
+
+/** 작가, 작가 트위터, 플랫폼. 값이 있는 항목만 보여준다. */
+function WorkInfoList({ info }: { info: WorkInfo }) {
+  const rows: [string, ReactNode][] = [];
+  if (info.author) {
+    rows.push(['작가', info.author]);
+  }
+  if (info.authorTwitter) {
+    rows.push(['트위터', <TwitterLink key="twitter" value={info.authorTwitter} />]);
+  }
+  if (info.platform) {
+    rows.push(['플랫폼', info.platform]);
+  }
+  if (rows.length === 0) {
+    return null;
+  }
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-y border-rule py-3 text-sm">
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-ink-soft">{label}</dt>
+          <dd className="min-w-0 break-all">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** 핸들을 알아볼 수 있을 때만 X 프로필 링크를 만든다. 그 외는 글자 그대로. */
+function TwitterLink({ value }: { value: string }) {
+  const handle = twitterHandle(value);
+  if (!handle) {
+    return value;
+  }
+  return (
+    <a
+      href={`https://x.com/${handle}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="underline underline-offset-4 hover:text-stamp"
+    >
+      @{handle}
+    </a>
   );
 }

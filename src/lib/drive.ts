@@ -11,7 +11,8 @@ import {
   pickEpisodeImages,
   type DriveFile,
 } from './drive-utils';
-import type { Episode, ImageFile, Work } from './types';
+import type { Episode, ImageFile, Work, WorkInfo } from './types';
+import { INFO_MAX_BYTES, isInfoFile, parseWorkInfo } from './work-info';
 
 export { isDriveId } from './drive-utils';
 
@@ -30,8 +31,10 @@ export async function listWorks(): Promise<Work[]> {
     .sort(compareByName);
 }
 
-/** 작품 정보와 회차 목록. 루트 바로 아래 작품 폴더가 아니면 null */
-export async function getWork(workId: string): Promise<{ work: Work; episodes: Episode[] } | null> {
+/** 작품, 작품 정보(info.txt), 회차 목록. 루트 바로 아래 작품 폴더가 아니면 null */
+export async function getWork(
+  workId: string,
+): Promise<{ work: Work; info: WorkInfo; episodes: Episode[] } | null> {
   'use cache';
   cacheLife('minutes');
   const source = getDriveSource();
@@ -40,7 +43,36 @@ export async function getWork(workId: string): Promise<{ work: Work; episodes: E
     return null;
   }
   const children = await source.listChildren(workId);
-  return { work: { id: file.id, name: file.name }, episodes: buildEpisodes(workId, children) };
+  const infoFile = children.find(isInfoFile);
+  return {
+    work: { id: file.id, name: file.name },
+    info: infoFile ? await readWorkInfo(infoFile.id) : {},
+    episodes: buildEpisodes(workId, children),
+  };
+}
+
+/** 정보 파일을 읽는다. 너무 크거나 읽기에 실패하면 정보 없음으로 둔다 (작품 페이지는 계속 보여준다). */
+async function readWorkInfo(fileId: string): Promise<WorkInfo> {
+  try {
+    const reader = (await getDriveSource().download(fileId)).getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) {
+        break;
+      }
+      size += value.byteLength;
+      if (size > INFO_MAX_BYTES) {
+        await reader.cancel();
+        return {};
+      }
+      chunks.push(value);
+    }
+    return parseWorkInfo(new TextDecoder().decode(Buffer.concat(chunks)));
+  } catch {
+    return {};
+  }
 }
 
 /** 회차 이미지 목록. 해당 작품의 회차가 아니면 null */

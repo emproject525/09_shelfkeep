@@ -23,6 +23,22 @@ describe('drive 도메인', () => {
     expect(result?.episodes.map((episode) => episode.name)).toEqual(['1화', '2화', '10화']);
   });
 
+  it('info.txt 를 작품 정보로 읽는다', async () => {
+    const result = await getWork('fakework0001');
+    expect(result?.info).toEqual({
+      kind: '웹툰',
+      author: '테스트 작가',
+      authorTwitter: '@shelfkeep_test',
+      platform: '테스트 플랫폼',
+    });
+  });
+
+  it('info.txt 가 없으면 정보는 비어 있고 회차에도 영향이 없다', async () => {
+    const result = await getWork('fakework0002');
+    expect(result?.info).toEqual({});
+    expect(result?.episodes.map((episode) => episode.name)).toEqual(['본문']);
+  });
+
   it('루트 바로 아래가 아닌 폴더는 작품으로 인정하지 않는다', async () => {
     await expect(getWork('fakeep000001')).resolves.toBeNull();
   });

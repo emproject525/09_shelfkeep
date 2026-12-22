@@ -9,6 +9,7 @@ import type { DriveSource } from './drive-source';
  * fakeroot0000/
  * ├── 테스트 웹툰 (fakework0001)
  * │   ├── cover.png
+ * │   ├── info.txt                          ← 작품 정보
  * │   ├── 1화 (fakeep000001) / 01.png, 02.png
  * │   ├── 2화 (fakeep000002) / 01.png
  * │   └── 10화 (fakeep000010) / 01.png      ← 자연 정렬 확인용
@@ -33,6 +34,7 @@ const image = (id: string, name: string, parent: string, mimeType = 'image/png')
 const FILES: DriveFile[] = [
   folder('fakework0001', '테스트 웹툰', FAKE_ROOT_ID),
   image('fakecover001', 'cover.png', 'fakework0001'),
+  { id: 'fakeinfo0001', name: 'info.txt', mimeType: 'text/plain', parents: ['fakework0001'] },
   folder('fakeep000001', '1화', 'fakework0001'),
   folder('fakeep000002', '2화', 'fakework0001'),
   folder('fakeep000010', '10화', 'fakework0001'),
@@ -46,6 +48,12 @@ const FILES: DriveFile[] = [
   // 루트 밖 이미지: 이미지 API 가 거부해야 한다.
   image('fakeoutside1', 'secret.png', 'someotherfolder'),
 ];
+
+/** 텍스트 파일 내용. 여기 없는 파일은 PIXEL 로 응답한다. */
+const TEXTS: Record<string, string> = {
+  fakeinfo0001:
+    '종류: 웹툰\n작가: 테스트 작가\n작가 트위터: @shelfkeep_test\n플랫폼: 테스트 플랫폼\n',
+};
 
 // 1x1 투명 PNG (webp 도 이 바이트로 응답한다. 테스트에서는 내용이 아닌 응답 여부만 본다.)
 const PIXEL = Uint8Array.from(
@@ -62,10 +70,11 @@ export const fakeDriveSource: DriveSource = {
   async getFile(fileId) {
     return FILES.find((file) => file.id === fileId) ?? null;
   },
-  async download() {
+  async download(fileId) {
+    const text = TEXTS[fileId];
     return new ReadableStream({
       start(controller) {
-        controller.enqueue(PIXEL);
+        controller.enqueue(text === undefined ? PIXEL : new TextEncoder().encode(text));
         controller.close();
       },
     });
