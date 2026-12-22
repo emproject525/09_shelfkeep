@@ -15,3 +15,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Project docs (SSOT)
+
+`docs/` is the single source of truth for this project. Read `docs/README.md` first, then the doc that owns the topic you are changing.
+
+- Behavior changes must update the owning doc in the same commit (`docs/README.md` → 갱신 규칙).
+- Do not add content-collection features (crawling, automated capture, DRM/protection bypass). See `docs/product.md` and `docs/decisions.md` ADR-001.
+- Before committing: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (hooks enforce the first three).

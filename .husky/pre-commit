@@ -1,0 +1,4 @@
+# 커밋 전 검사: 스테이징된 파일의 Prettier/ESLint 검사 + 프로젝트 전체 타입 검사
+# 포맷 오류는 `pnpm format` 으로 고친 뒤 다시 스테이징하세요.
+pnpm exec lint-staged
+pnpm typecheck

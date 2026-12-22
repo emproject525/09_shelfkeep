@@ -22,7 +22,10 @@ async function Viewer({ params }: { params: Params }) {
   if (!isDriveId(workId) || !isDriveId(episodeId)) {
     notFound();
   }
-  const [work, episodeResult] = await Promise.all([getWork(workId), getEpisodeImages(workId, episodeId)]);
+  const [work, episodeResult] = await Promise.all([
+    getWork(workId),
+    getEpisodeImages(workId, episodeId),
+  ]);
   if (!work || !episodeResult) {
     notFound();
   }

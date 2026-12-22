@@ -1,0 +1,6 @@
+# 푸시 전 검사: high 이상 취약점이 있으면 푸시를 막는다.
+if ! pnpm audit --audit-level high; then
+  echo ""
+  echo "✖ high 이상 취약점이 있어 push 를 중단합니다. 'pnpm audit' 결과를 확인하고 의존성을 업데이트하세요."
+  exit 1
+fi

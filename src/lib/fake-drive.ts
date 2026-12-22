@@ -1,0 +1,73 @@
+import 'server-only';
+import { FOLDER_MIME, type DriveFile } from './drive-utils';
+import type { DriveSource } from './drive-source';
+
+/**
+ * E2E 테스트용 가짜 드라이브. (E2E_FAKE_DRIVE=1 일 때만 사용)
+ * 구조와 id 는 e2e/fixtures.ts 와 맞춰야 한다.
+ *
+ * fakeroot0000/
+ * ├── 테스트 웹툰 (fakework0001)
+ * │   ├── cover.png
+ * │   ├── 1화 (fakeep000001) / 01.png, 02.png
+ * │   ├── 2화 (fakeep000002) / 01.png
+ * │   └── 10화 (fakeep000010) / 01.png      ← 자연 정렬 확인용
+ * └── 단편 (fakework0002)
+ *     ├── 01.webp, 02.webp                  ← '본문' 회차
+ */
+export const FAKE_ROOT_ID = 'fakeroot0000';
+
+const folder = (id: string, name: string, parent: string): DriveFile => ({
+  id,
+  name,
+  mimeType: FOLDER_MIME,
+  parents: [parent],
+});
+const image = (id: string, name: string, parent: string, mimeType = 'image/png'): DriveFile => ({
+  id,
+  name,
+  mimeType,
+  parents: [parent],
+});
+
+const FILES: DriveFile[] = [
+  folder('fakework0001', '테스트 웹툰', FAKE_ROOT_ID),
+  image('fakecover001', 'cover.png', 'fakework0001'),
+  folder('fakeep000001', '1화', 'fakework0001'),
+  folder('fakeep000002', '2화', 'fakework0001'),
+  folder('fakeep000010', '10화', 'fakework0001'),
+  image('fakeimg01_01', '01.png', 'fakeep000001'),
+  image('fakeimg01_02', '02.png', 'fakeep000001'),
+  image('fakeimg02_01', '01.png', 'fakeep000002'),
+  image('fakeimg10_01', '01.png', 'fakeep000010'),
+  folder('fakework0002', '단편', FAKE_ROOT_ID),
+  image('fakeshort_01', '01.webp', 'fakework0002', 'image/webp'),
+  image('fakeshort_02', '02.webp', 'fakework0002', 'image/webp'),
+  // 루트 밖 이미지: 이미지 API 가 거부해야 한다.
+  image('fakeoutside1', 'secret.png', 'someotherfolder'),
+];
+
+// 1x1 투명 PNG (webp 도 이 바이트로 응답한다. 테스트에서는 내용이 아닌 응답 여부만 본다.)
+const PIXEL = Uint8Array.from(
+  atob(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+  ),
+  (char) => char.charCodeAt(0),
+);
+
+export const fakeDriveSource: DriveSource = {
+  async listChildren(folderId) {
+    return FILES.filter((file) => file.parents.includes(folderId));
+  },
+  async getFile(fileId) {
+    return FILES.find((file) => file.id === fileId) ?? null;
+  },
+  async download() {
+    return new ReadableStream({
+      start(controller) {
+        controller.enqueue(PIXEL);
+        controller.close();
+      },
+    });
+  },
+};

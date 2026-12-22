@@ -1,0 +1,12 @@
+.next
+.next-e2e
+coverage
+test-results
+playwright-report
+blob-report
+out
+build
+node_modules
+pnpm-lock.yaml
+next-env.d.ts
+public
