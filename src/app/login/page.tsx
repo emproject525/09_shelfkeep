@@ -8,12 +8,16 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
-    <main className="flex flex-1 items-center justify-center px-4">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-surface p-8 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">
-          shelf<span className="text-accent">keep</span>
-        </h1>
-        <p className="mt-2 text-sm text-muted">내가 산 작품을 지키는 개인 서재</p>
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-6 py-10 sm:px-10 sm:py-16">
+      <p className="text-xs tracking-[0.2em] text-ink-soft uppercase">Private Library</p>
+
+      <section className="max-w-md py-16">
+        <h1 className="font-serif text-5xl font-bold tracking-tight sm:text-6xl">shelfkeep</h1>
+        <p className="mt-5 font-serif text-lg leading-relaxed text-ink-soft">
+          산 책은 내 책장에.
+          <br />
+          플랫폼이 사라져도 남는 나만의 서재.
+        </p>
 
         <Suspense>
           <LoginError searchParams={searchParams} />
@@ -21,12 +25,16 @@ export default function LoginPage({ searchParams }: PageProps<'/login'>) {
 
         <a
           href="/api/auth/login"
-          className="mt-8 flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-sm font-medium text-neutral-900 transition hover:bg-neutral-200"
+          className="mt-10 inline-flex items-center gap-3 border border-ink bg-paper px-5 py-3 text-sm font-medium transition-colors hover:bg-ink hover:text-paper"
         >
           <GoogleIcon />
           Google 계정으로 로그인
         </a>
-      </div>
+      </section>
+
+      <p className="border-t border-rule pt-4 text-xs text-ink-soft">
+        개인 소장 전용 서재입니다. 허용된 계정만 들어올 수 있어요.
+      </p>
     </main>
   );
 }
@@ -37,12 +45,12 @@ async function LoginError({ searchParams }: Pick<PageProps<'/login'>, 'searchPar
   if (!message) {
     return null;
   }
-  return <p className="mt-6 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{message}</p>;
+  return <p className="mt-8 border-l-2 border-stamp pl-3 text-sm text-stamp">{message}</p>;
 }
 
 function GoogleIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
       <path
         fill="#FFC107"
         d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"

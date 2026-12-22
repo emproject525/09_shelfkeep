@@ -1,3 +1,3 @@
-export function Loading({ label = '불러오는 중…' }: { label?: string }) {
-  return <p className="py-20 text-center text-sm text-muted">{label}</p>;
+export function Loading({ label = '책장을 넘기는 중…' }: { label?: string }) {
+  return <p className="py-24 text-center font-serif text-sm text-ink-soft">{label}</p>;
 }

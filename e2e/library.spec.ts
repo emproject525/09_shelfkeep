@@ -36,7 +36,8 @@ test.describe('서재', () => {
     await expect(page.getByRole('heading', { name: FAKE.webtoon.name })).toBeVisible();
     await expect(page.getByText('총 3화')).toBeVisible();
     const episodes = page.getByRole('main').getByRole('listitem');
-    await expect(episodes).toHaveText(['1화', '2화', '10화']);
+    // 목차는 '순번 + 회차명' 으로 표시된다.
+    await expect(episodes).toHaveText([/^01\s*1화$/, /^02\s*2화$/, /^03\s*10화$/]);
   });
 
   // 스트리밍 렌더링이라 HTTP 상태는 200 일 수 있다. 화면에 not-found 가 보이는지로 확인한다.

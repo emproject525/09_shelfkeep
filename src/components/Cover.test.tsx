@@ -9,10 +9,10 @@ describe('Cover', () => {
     expect(screen.getByAltText('테스트 웹툰 표지')).toHaveAttribute('src', '/api/cover/work123456');
   });
 
-  it('이미지를 못 불러오면 제목 첫 글자로 대체한다', () => {
+  it('이미지를 못 불러오면 제목만 찍힌 표지로 대체한다', () => {
     render(<Cover workId="work123456" title="테스트 웹툰" />);
     fireEvent.error(screen.getByAltText('테스트 웹툰 표지'));
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
-    expect(screen.getByText('테')).toBeInTheDocument();
+    expect(screen.getByText('테스트 웹툰')).toBeInTheDocument();
   });
 });
