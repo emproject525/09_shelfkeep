@@ -8,5 +8,7 @@ export type WorkInfo = {
 };
 /** kind 는 info.txt 의 종류. 없으면 undefined */
 export type Work = { id: string; name: string; kind?: WorkKind };
-export type Episode = { id: string; name: string };
+/** images: 폴더(또는 작품 폴더 자체)의 이미지 회차, text: 작품 폴더의 .txt 파일 회차 */
+export type EpisodeType = 'images' | 'text';
+export type Episode = { id: string; name: string; type: EpisodeType };
 export type ImageFile = { id: string; name: string };

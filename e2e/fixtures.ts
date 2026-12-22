@@ -29,6 +29,7 @@ export const FAKE = {
     ep2: 'fakeep000002',
     ep10: 'fakeep000010',
   },
+  texts: { first: 'faketext0001', second: 'faketext0002' },
   imageInRoot: 'fakeimg01_01',
   imageOutsideRoot: 'fakeoutside1',
 } as const;

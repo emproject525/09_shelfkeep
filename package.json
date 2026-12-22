@@ -16,7 +16,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "audit:high": "pnpm audit --audit-level high",
-    "prepare": "husky"
+    "prepare": "husky",
+    "drive:webp": "node --env-file=.env scripts/webp-convert.mts"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,ts,tsx}": [
@@ -54,6 +55,7 @@
     "jsdom": "^31.3.0",
     "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Loading } from '@/components/Loading';
 import { requireUser } from '@/lib/auth';
-import { getEpisodeImages, getWork, isDriveId } from '@/lib/drive';
+import { getEpisodeContent, getWork, isDriveId } from '@/lib/drive';
 import type { Episode } from '@/lib/types';
 import { formatCount } from '@/lib/format';
 
@@ -25,13 +25,13 @@ async function Viewer({ params }: { params: Params }) {
   }
   const [work, episodeResult] = await Promise.all([
     getWork(workId),
-    getEpisodeImages(workId, episodeId),
+    getEpisodeContent(workId, episodeId),
   ]);
   if (!work || !episodeResult) {
     notFound();
   }
 
-  const { episode, images } = episodeResult;
+  const { episode, images, text } = episodeResult;
   const index = work.episodes.findIndex((item) => item.id === episodeId);
   const prev = work.episodes[index - 1];
   const next = work.episodes[index + 1];
@@ -58,7 +58,9 @@ async function Viewer({ params }: { params: Params }) {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 bg-white">
-        {images.length === 0 ? (
+        {episode.type === 'text' ? (
+          <TextBody text={text} />
+        ) : images.length === 0 ? (
           <p className="py-24 text-center text-ink-soft">이미지가 없습니다.</p>
         ) : (
           // 세로 스크롤 웹툰처럼 이미지 사이 여백 없이 붙여서 보여준다.
@@ -80,7 +82,7 @@ async function Viewer({ params }: { params: Params }) {
       </main>
 
       <EpisodeNav workId={workId} prev={prev} next={next} />
-      {next && (
+      {next?.type === 'images' && (
         <Suspense fallback={null}>
           <PrefetchEpisode workId={workId} episodeId={next.id} />
         </Suspense>
@@ -89,11 +91,26 @@ async function Viewer({ params }: { params: Params }) {
   );
 }
 
+/** 텍스트 회차 본문. 원문 줄바꿈을 그대로 살려 읽기 좋은 폭과 줄 간격으로 보여준다. */
+function TextBody({ text }: { text: string | null }) {
+  if (text === null) {
+    return <p className="py-24 text-center text-ink-soft">본문을 불러오지 못했습니다.</p>;
+  }
+  if (!text.trim()) {
+    return <p className="py-24 text-center text-ink-soft">내용이 없습니다.</p>;
+  }
+  return (
+    <article className="mx-auto max-w-2xl px-5 py-10 text-[17px] leading-[1.9] break-keep whitespace-pre-wrap wrap-anywhere sm:px-8 sm:py-14">
+      {text.trim()}
+    </article>
+  );
+}
+
 /** 다음 화 앞부분 이미지를 남는 시간에 미리 받아 브라우저 캐시에 넣어둔다. */
 const PREFETCH_COUNT = 3;
 
 async function PrefetchEpisode({ workId, episodeId }: { workId: string; episodeId: string }) {
-  const result = await getEpisodeImages(workId, episodeId);
+  const result = await getEpisodeContent(workId, episodeId);
   return result?.images
     .slice(0, PREFETCH_COUNT)
     .map((image) => (

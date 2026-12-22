@@ -147,6 +147,30 @@ test.describe('뷰어', () => {
     await expect(page.getByRole('main').getByRole('img')).toHaveCount(2);
   });
 
+  test('텍스트 회차를 읽고 이미지 회차와 이어서 이동한다', async ({ page }) => {
+    await page.goto(`/works/${FAKE.short.id}`);
+    await expect(page.getByRole('main').getByRole('listitem')).toHaveText([
+      /^01\s*본문$/,
+      /^02\s*제1화$/,
+      /^03\s*제2화$/,
+    ]);
+    await page.getByRole('link', { name: /제1화/ }).click();
+    const article = page.getByRole('article');
+    await expect(article).toHaveText('제1화 첫 문단입니다.\n\n두 번째 문단입니다.');
+    await expect(article).toHaveCSS('white-space', 'pre-wrap');
+
+    // EUC-KR 로 저장된 회차도 깨지지 않는다.
+    await page.getByRole('link', { name: '다음화 →' }).click();
+    await expect(page).toHaveURL(new RegExp(`${FAKE.texts.second}$`));
+    await expect(article).toContainText('제2화 본문입니다.');
+
+    await page.getByRole('link', { name: '← 이전화' }).click();
+    await expect(page).toHaveURL(new RegExp(`${FAKE.texts.first}$`));
+    await page.getByRole('link', { name: '← 이전화' }).click();
+    await expect(page).toHaveURL(new RegExp(`${FAKE.short.id}/${FAKE.short.id}$`));
+    await expect(page.getByRole('main').getByRole('img')).toHaveCount(2);
+  });
+
   test('다른 작품의 회차 조합은 찾을 수 없음 화면', async ({ page }) => {
     await page.goto(`/works/${FAKE.short.id}/${FAKE.episodes.ep1}`);
     await expect(page.getByRole('heading', { name: '찾을 수 없는 페이지예요' })).toBeVisible();

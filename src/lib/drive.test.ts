@@ -10,7 +10,7 @@ beforeEach(() => {
   vi.stubEnv('DRIVE_ROOT_FOLDER_ID', 'fakeroot0000');
 });
 
-const { getCoverImageId, getEpisodeImages, getWork, listWorks, openImage } =
+const { getCoverImageId, getEpisodeContent, getWork, listWorks, openImage } =
   await import('./drive');
 
 describe('drive 도메인', () => {
@@ -39,7 +39,7 @@ describe('drive 도메인', () => {
   it('info.txt 에 있는 항목만 채우고 회차에는 영향이 없다', async () => {
     const result = await getWork('fakework0002');
     expect(result?.info).toEqual({ kind: '웹소설' });
-    expect(result?.episodes.map((episode) => episode.name)).toEqual(['본문']);
+    expect(result?.episodes.map((episode) => episode.name)).toEqual(['본문', '제1화', '제2화']);
   });
 
   it('루트 바로 아래가 아닌 폴더는 작품으로 인정하지 않는다', async () => {
@@ -47,13 +47,26 @@ describe('drive 도메인', () => {
   });
 
   it('다른 작품의 회차 id 로는 이미지를 조회할 수 없다', async () => {
-    await expect(getEpisodeImages('fakework0002', 'fakeep000001')).resolves.toBeNull();
+    await expect(getEpisodeContent('fakework0002', 'fakeep000001')).resolves.toBeNull();
   });
 
   it('작품 폴더에 바로 있는 이미지는 본문 회차가 된다', async () => {
-    const result = await getEpisodeImages('fakework0002', 'fakework0002');
+    const result = await getEpisodeContent('fakework0002', 'fakework0002');
     expect(result?.episode.name).toBe('본문');
     expect(result?.images.map((image) => image.name)).toEqual(['01.webp', '02.webp']);
+  });
+
+  it('텍스트 회차는 UTF-8/EUC-KR 모두 읽는다', async () => {
+    const first = await getEpisodeContent('fakework0002', 'faketext0001');
+    expect(first?.episode).toEqual({ id: 'faketext0001', name: '제1화', type: 'text' });
+    expect(first?.text).toBe('제1화 첫 문단입니다.\n\n두 번째 문단입니다.\n');
+    expect(first?.images).toEqual([]);
+    const second = await getEpisodeContent('fakework0002', 'faketext0002');
+    expect(second?.text).toBe('제2화 본문입니다.\n둘째 줄');
+  });
+
+  it('다른 작품의 텍스트 회차는 조회할 수 없다', async () => {
+    await expect(getEpisodeContent('fakework0001', 'faketext0001')).resolves.toBeNull();
   });
 
   it('cover.* 를 표지로 쓴다', async () => {

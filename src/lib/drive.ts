@@ -5,6 +5,7 @@ import { getDriveSource } from './drive-source';
 import {
   buildEpisodes,
   compareByName,
+  decodeText,
   isCover,
   isFolder,
   isImage,
@@ -59,6 +60,12 @@ export async function getWork(
 
 /** 정보 파일을 읽는다. 너무 크거나 읽기에 실패하면 정보 없음으로 둔다 (작품 페이지는 계속 보여준다). */
 async function readWorkInfo(fileId: string): Promise<WorkInfo> {
+  const bytes = await readFileBytes(fileId, INFO_MAX_BYTES);
+  return bytes ? parseWorkInfo(decodeText(bytes)) : {};
+}
+
+/** 파일을 끝까지 읽는다. maxBytes 를 넘거나 실패하면 null. */
+async function readFileBytes(fileId: string, maxBytes: number): Promise<Uint8Array | null> {
   try {
     const reader = (await getDriveSource().download(fileId)).getReader();
     const chunks: Uint8Array[] = [];
@@ -69,23 +76,29 @@ async function readWorkInfo(fileId: string): Promise<WorkInfo> {
         break;
       }
       size += value.byteLength;
-      if (size > INFO_MAX_BYTES) {
+      if (size > maxBytes) {
         await reader.cancel();
-        return {};
+        return null;
       }
       chunks.push(value);
     }
-    return parseWorkInfo(new TextDecoder().decode(Buffer.concat(chunks)));
+    return Buffer.concat(chunks);
   } catch {
-    return {};
+    return null;
   }
 }
 
-/** 회차 이미지 목록. 해당 작품의 회차가 아니면 null */
-export async function getEpisodeImages(
+/** 텍스트 회차 파일 최대 크기. 소설 한 화는 보통 수십 KB 라 넉넉한 값. */
+const TEXT_EPISODE_MAX_BYTES = 5 * 1024 * 1024;
+
+/**
+ * 회차 내용. 이미지 회차는 images, 텍스트 회차는 text 를 채운다.
+ * 해당 작품의 회차가 아니면 null.
+ */
+export async function getEpisodeContent(
   workId: string,
   episodeId: string,
-): Promise<{ episode: Episode; images: ImageFile[] } | null> {
+): Promise<{ episode: Episode; images: ImageFile[]; text: string | null } | null> {
   'use cache';
   cacheLife('minutes');
   const work = await getWork(workId);
@@ -93,11 +106,15 @@ export async function getEpisodeImages(
   if (!episode) {
     return null;
   }
+  if (episode.type === 'text') {
+    const bytes = await readFileBytes(episodeId, TEXT_EPISODE_MAX_BYTES);
+    return { episode, images: [], text: bytes ? decodeText(bytes) : null };
+  }
   const children = await getDriveSource().listChildren(episodeId);
-  return { episode, images: pickEpisodeImages(children, episodeId === workId) };
+  return { episode, images: pickEpisodeImages(children, episodeId === workId), text: null };
 }
 
-/** 표지 이미지 id: cover.* 가 있으면 그것, 없으면 첫 회차의 첫 이미지 */
+/** 표지 이미지 id: cover.* 가 있으면 그것, 없으면 첫 이미지 회차의 첫 이미지 */
 export async function getCoverImageId(workId: string): Promise<string | null> {
   'use cache';
   cacheLife('hours');
@@ -110,11 +127,12 @@ export async function getCoverImageId(workId: string): Promise<string | null> {
   if (cover) {
     return cover.id;
   }
-  const first = work.episodes[0];
+  // 텍스트 회차는 건너뛰고 첫 이미지 회차에서 찾는다.
+  const first = work.episodes.find((episode) => episode.type === 'images');
   if (!first) {
     return null;
   }
-  const result = await getEpisodeImages(workId, first.id);
+  const result = await getEpisodeContent(workId, first.id);
   return result?.images[0]?.id ?? null;
 }
 
