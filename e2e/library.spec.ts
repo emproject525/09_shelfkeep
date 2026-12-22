@@ -156,8 +156,12 @@ test.describe('뷰어', () => {
     ]);
     await page.getByRole('link', { name: /제1화/ }).click();
     const article = page.getByRole('article');
-    await expect(article).toHaveText('제1화 첫 문단입니다.\n\n두 번째 문단입니다.');
-    await expect(article).toHaveCSS('white-space', 'pre-wrap');
+    // 줄마다 <p>. 빈 줄은 빈 문단으로 남는다.
+    await expect(article.locator('p')).toHaveText([
+      '제1화 첫 문단입니다.',
+      '',
+      '두 번째 문단입니다.',
+    ]);
 
     // EUC-KR 로 저장된 회차도 깨지지 않는다.
     await page.getByRole('link', { name: '다음화 →' }).click();
@@ -169,6 +173,38 @@ test.describe('뷰어', () => {
     await page.getByRole('link', { name: '← 이전화' }).click();
     await expect(page).toHaveURL(new RegExp(`${FAKE.short.id}/${FAKE.short.id}$`));
     await expect(page.getByRole('main').getByRole('img')).toHaveCount(2);
+  });
+
+  test('텍스트 보기 설정을 바꾸면 본문에 적용되고 새로고침 후에도 유지된다', async ({ page }) => {
+    await page.goto(`/works/${FAKE.short.id}/${FAKE.texts.first}`);
+    const paragraph = page.getByRole('article').locator('p').first();
+    await expect(paragraph).toHaveCSS('font-size', '17px');
+
+    await page.getByRole('button', { name: '보기 설정' }).click();
+    const panel = page.getByRole('dialog', { name: '보기 설정' });
+    await panel.getByRole('button', { name: '글자 크게' }).click();
+    await panel.getByRole('button', { name: '글자 크게' }).click();
+    await panel
+      .getByRole('radiogroup', { name: '줄 간격' })
+      .getByRole('radio', { name: '넓게' })
+      .click();
+    await panel
+      .getByRole('radiogroup', { name: '글자색' })
+      .getByRole('radio', { name: '세피아' })
+      .click();
+
+    await expect(paragraph).toHaveCSS('font-size', '19px');
+    await expect(paragraph).toHaveCSS('line-height', '43.7px');
+    await expect(paragraph).toHaveCSS('color', 'rgb(91, 70, 54)');
+
+    await page.reload();
+    await expect(paragraph).toHaveCSS('font-size', '19px');
+    await expect(paragraph).toHaveCSS('color', 'rgb(91, 70, 54)');
+
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: '보기 설정' }).click();
+    await page.getByRole('button', { name: '기본값으로' }).click();
+    await expect(paragraph).toHaveCSS('font-size', '17px');
   });
 
   test('다른 작품의 회차 조합은 찾을 수 없음 화면', async ({ page }) => {

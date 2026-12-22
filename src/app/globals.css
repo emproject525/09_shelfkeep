@@ -13,6 +13,13 @@
   --accent: #0e7c86;
   /* 사진의 깊은 물 색. 워드마크(shelfkeep)에만 쓴다. */
   --deep: #0b4f5c;
+
+  /* 텍스트 회차 글자색 팔레트 (보기 설정). --reader-color 가 이 중 하나를 가리킨다. */
+  --reader-ink: var(--ink);
+  --reader-gray: #4a5256;
+  --reader-sepia: #5b4636;
+  --reader-sea: var(--deep);
+  --reader-black: #111111;
 }
 
 @theme inline {

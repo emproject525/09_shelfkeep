@@ -65,6 +65,9 @@ husky 로 관리한다. `pnpm install` 시 `prepare` 스크립트가 자동 설�
 - 표지가 없는 작품은 표지 자리에 제목을 크게(표지 폭의 15%, `cqw`) bold 로 찍는다.
 - 서재 목록 상단은 제목 없이 종류 탭(왼쪽) + 검색(오른쪽) 한 줄. `h1` 은 스크린리더용(`sr-only`)으로만 둔다.
 - 모든 이미지는 우클릭·드래그·선택·iOS 롱프레스 저장 메뉴를 막는다 (`src/components/ImageGuard.tsx` + `globals.css` 의 `img` 규칙). 실수로 끌거나 저장하는 걸 막는 용도이고, 개발자 도구·스크린샷까지 막는 보호 수단은 아니다.
+- 텍스트 회차 보기 설정(헤더의 `가` 버튼): 글자 크기 14~28px, 줄 간격 좁게/보통/넓게, 문단 간격 없음/보통/넓게, 글자색 5가지(`--reader-ink|gray|sepia|sea|black`).
+  - 저장: `localStorage['shelfkeep:reader']`. 적용: `<html>` 의 CSS 변수 `--reader-size|leading|gap|color` 를 본문이 읽는다.
+  - 새로고침 깜빡임 방지: 루트 레이아웃의 `beforeInteractive` 인라인 스크립트(`READER_INIT_SCRIPT`)가 첫 페인트 전에 변수를 건다. 그래서 `parseReaderSettings`/`readerCssVars` 는 바깥 변수를 쓰지 않는 순수 함수로 유지한다 (`src/lib/reader-settings.ts`).
 - 화면의 개수(필터 개수, 총 N화, 뷰어 i / n)는 `formatCount` (`src/lib/format.ts`)로 천 단위 쉼표를 찍는다.
 - 로그인 화면: 데스크톱은 오른쪽 절반, 모바일은 아래 띠에 바다 사진(`src/assets/login-bg.jpg`, 1600px 로 줄인 것). `next/image` 정적 import 라 `/_next/*` 로 서빙되어 proxy 로그인 검사에 걸리지 않는다. 서재/뷰어 화면에는 배경 사진을 넣지 않는다.
 - 워드마크는 소스에 소문자 `shelfkeep` 로 두고 CSS `first-letter:uppercase` 로 첫 글자만 대문자로 보여준다 (헤더는 `inline-block` 이어야 적용됨).

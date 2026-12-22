@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Inconsolata } from 'next/font/google';
 import localFont from 'next/font/local';
+import Script from 'next/script';
+import { READER_INIT_SCRIPT } from '@/lib/reader-settings';
 import { ImageGuard } from '@/components/ImageGuard';
 import './globals.css';
 
@@ -38,6 +40,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="ko" className={`${pretendard.variable} ${inconsolata.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        {/* 텍스트 뷰어 설정을 첫 페인트 전에 적용 (새로고침 시 글자 크기 깜빡임 방지) */}
+        <Script id="reader-settings" strategy="beforeInteractive">
+          {READER_INIT_SCRIPT}
+        </Script>
         <ImageGuard />
         {children}
       </body>

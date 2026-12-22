@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Loading } from '@/components/Loading';
+import { ReaderSettingsButton } from '@/components/ReaderSettingsButton';
 import { requireUser } from '@/lib/auth';
 import { getEpisodeContent, getWork, isDriveId } from '@/lib/drive';
 import type { Episode } from '@/lib/types';
@@ -51,6 +52,7 @@ async function Viewer({ params }: { params: Params }) {
             <p className="truncate font-bold">{episode.name}</p>
             <p className="hidden truncate text-xs text-ink-soft sm:block">{work.work.name}</p>
           </div>
+          {episode.type === 'text' && <ReaderSettingsButton />}
           <p className="shrink-0 text-xs text-ink-soft tabular-nums">
             {formatCount(index + 1)} / {formatCount(work.episodes.length)}
           </p>
@@ -91,17 +93,32 @@ async function Viewer({ params }: { params: Params }) {
   );
 }
 
-/** 텍스트 회차 본문. 원문 줄바꿈을 그대로 살려 읽기 좋은 폭과 줄 간격으로 보여준다. */
+/**
+ * 텍스트 회차 본문. 줄마다 <p> 로 나누고(원문은 한 줄 = 한 문단), 빈 줄은 한 줄 높이로 남긴다.
+ * 글자 크기·줄 간격·문단 간격·글자색은 보기 설정의 CSS 변수(--reader-*)를 따른다.
+ */
 function TextBody({ text }: { text: string | null }) {
   if (text === null) {
     return <p className="py-24 text-center text-ink-soft">본문을 불러오지 못했습니다.</p>;
   }
-  if (!text.trim()) {
+  const lines = text.replace(/^\n+|\s+$/g, '').split('\n');
+  if (lines.every((line) => !line.trim())) {
     return <p className="py-24 text-center text-ink-soft">내용이 없습니다.</p>;
   }
   return (
-    <article className="mx-auto max-w-2xl px-5 py-10 text-[17px] leading-[1.9] break-keep whitespace-pre-wrap wrap-anywhere sm:px-8 sm:py-14">
-      {text.trim()}
+    <article className="mx-auto max-w-2xl px-5 py-10 text-[length:var(--reader-size,17px)] leading-[var(--reader-leading,1.9)] break-keep text-[color:var(--reader-color,var(--ink))] wrap-anywhere sm:px-8 sm:py-14 [&>p+p]:mt-[var(--reader-gap,0.6em)]">
+      {lines.map((line, i) =>
+        // 줄 순서가 바뀌지 않는 정적 본문이라 index 를 key 로 쓴다.
+        line.trim() ? (
+          <p key={i} className="whitespace-pre-wrap">
+            {line}
+          </p>
+        ) : (
+          <p key={i} aria-hidden="true">
+            <br />
+          </p>
+        ),
+      )}
     </article>
   );
 }
