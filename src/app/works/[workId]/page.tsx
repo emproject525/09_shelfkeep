@@ -8,6 +8,7 @@ import { requireUser } from '@/lib/auth';
 import { getWork, isDriveId } from '@/lib/drive';
 import type { WorkInfo } from '@/lib/types';
 import { twitterHandle } from '@/lib/work-info';
+import { formatCount } from '@/lib/format';
 
 export default function WorkPage({ params }: PageProps<'/works/[workId]'>) {
   return (
@@ -47,17 +48,17 @@ async function WorkDetail({ params }: Pick<PageProps<'/works/[workId]'>, 'params
           <Cover workId={work.id} title={work.name} className="w-28 shrink-0 sm:w-36 md:w-full" />
           <div className="flex min-w-0 flex-col justify-end gap-3 md:justify-start">
             <div>
-              {info.kind && <p className="mb-1 text-xs font-semibold text-stamp">{info.kind}</p>}
+              {info.kind && <p className="mb-1 text-xs font-semibold text-accent">{info.kind}</p>}
               <h1 className="text-2xl leading-snug font-bold break-keep sm:text-3xl">
                 {work.name}
               </h1>
             </div>
             <WorkInfoList info={info} />
-            <p className="text-sm text-ink-soft">총 {episodes.length}화</p>
+            <p className="text-sm text-ink-soft">총 {formatCount(episodes.length)}화</p>
             {first && (
               <Link
                 href={`/works/${work.id}/${first.id}`}
-                className="mt-1 self-start bg-ink px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-stamp md:self-stretch md:text-center"
+                className="mt-1 self-start bg-ink px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-accent md:self-stretch md:text-center"
               >
                 첫 화 보기
               </Link>
@@ -80,7 +81,7 @@ async function WorkDetail({ params }: Pick<PageProps<'/works/[workId]'>, 'params
                     <span className="w-8 shrink-0 text-ink-soft tabular-nums">
                       {String(index + 1).padStart(Math.max(2, digits), '0')}
                     </span>
-                    <span className="min-w-0 flex-1 truncate group-hover:text-stamp group-hover:underline group-hover:underline-offset-4">
+                    <span className="min-w-0 flex-1 truncate group-hover:text-accent group-hover:underline group-hover:underline-offset-4">
                       {episode.name}
                     </span>
                   </Link>
@@ -132,7 +133,7 @@ function TwitterLink({ value }: { value: string }) {
       href={`https://x.com/${handle}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="underline underline-offset-4 hover:text-stamp"
+      className="underline underline-offset-4 hover:text-accent"
     >
       @{handle}
     </a>

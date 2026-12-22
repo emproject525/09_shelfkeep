@@ -1,16 +1,18 @@
 @import 'tailwindcss';
 
 /*
- * 흰 바탕과 잉크. 글꼴은 Pretendard 하나로 고정한다.
+ * 흰 바탕에 바다 톤(깊은 청록 잉크 + 청록 강조색). 글꼴은 Pretendard 하나로 고정한다.
  * 장식(그라데이션, 큰 라운드, 블러)은 쓰지 않고 선(rule)과 여백으로 구분한다.
  */
 :root {
   --paper: #ffffff;
-  --paper-deep: #f3f1ed;
-  --ink: #1f1c18;
-  --ink-soft: #6b645b;
-  --rule: #e2ddd5;
-  --stamp: #a8432a;
+  --paper-deep: #eef2f1;
+  --ink: #0f2a30;
+  --ink-soft: #5b6f73;
+  --rule: #d9e2e1;
+  --accent: #0e7c86;
+  /* 사진의 깊은 물 색. 워드마크(shelfkeep)에만 쓴다. */
+  --deep: #0b4f5c;
 }
 
 @theme inline {
@@ -19,7 +21,9 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-rule: var(--rule);
-  --color-stamp: var(--stamp);
+  --color-accent: var(--accent);
+  --color-deep: var(--deep);
+  --font-mono: Consolas, var(--font-inconsolata), monospace;
   --font-sans: var(--font-pretendard), 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -30,6 +34,6 @@ body {
 }
 
 ::selection {
-  background: var(--stamp);
+  background: var(--accent);
   color: var(--paper);
 }

@@ -1,4 +1,6 @@
+import Image from 'next/image';
 import { Suspense } from 'react';
+import background from '@/assets/login-bg.jpg';
 
 const ERROR_MESSAGES: Record<string, string> = {
   denied: '허용되지 않은 계정입니다.',
@@ -8,33 +10,42 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-6 py-10 sm:px-10 sm:py-16">
-      <p className="text-xs tracking-[0.2em] text-ink-soft uppercase">Private Library</p>
+    <main className="flex flex-1 flex-col md:flex-row">
+      <div className="flex flex-1 flex-col px-6 pt-10 pb-6 sm:px-10 md:basis-1/2">
+        <section className="flex max-w-md flex-1 flex-col justify-center py-12">
+          <h1 className="text-5xl font-mono font-bold tracking-tight text-deep first-letter:uppercase sm:text-6xl">
+            shelfkeep
+          </h1>
+          <p className="mt-4 text-lg text-ink-soft">개인 라이브러리</p>
 
-      <section className="max-w-md py-16">
-        <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">shelfkeep</h1>
-        <p className="mt-5 text-lg leading-relaxed text-ink-soft">
-          산 책은 내 책장에.
-          <br />
-          플랫폼이 사라져도 남는 나만의 서재.
-        </p>
+          <Suspense>
+            <LoginError searchParams={searchParams} />
+          </Suspense>
 
-        <Suspense>
-          <LoginError searchParams={searchParams} />
-        </Suspense>
+          <a
+            href="/api/auth/login"
+            className="mt-10 inline-flex items-center gap-3 self-start border border-ink bg-paper px-5 py-3 text-sm font-medium transition-colors hover:bg-ink hover:text-paper"
+          >
+            <GoogleIcon />
+            Google 계정으로 로그인
+          </a>
+        </section>
 
-        <a
-          href="/api/auth/login"
-          className="mt-10 inline-flex items-center gap-3 border border-ink bg-paper px-5 py-3 text-sm font-medium transition-colors hover:bg-ink hover:text-paper"
-        >
-          <GoogleIcon />
-          Google 계정으로 로그인
-        </a>
-      </section>
+        <p className="text-xs text-ink-soft">허용된 계정만 로그인할 수 있어요.</p>
+      </div>
 
-      <p className="border-t border-rule pt-4 text-xs text-ink-soft">
-        개인 소장 전용 서재입니다. 허용된 계정만 들어올 수 있어요.
-      </p>
+      {/* 모바일은 아래 띠, 데스크톱은 오른쪽 절반. 정적 import 라 proxy 검사 밖(/_next)에서 서빙된다. */}
+      <div className="relative h-[38vh] shrink-0 md:h-auto md:basis-1/2">
+        <Image
+          src={background}
+          alt=""
+          fill
+          priority
+          placeholder="blur"
+          sizes="(min-width: 768px) 50vw, 100vw"
+          className="object-cover object-[30%_45%]"
+        />
+      </div>
     </main>
   );
 }
@@ -45,7 +56,7 @@ async function LoginError({ searchParams }: Pick<PageProps<'/login'>, 'searchPar
   if (!message) {
     return null;
   }
-  return <p className="mt-8 border-l-2 border-stamp pl-3 text-sm text-stamp">{message}</p>;
+  return <p className="mt-8 border-l-2 border-accent pl-3 text-sm text-accent">{message}</p>;
 }
 
 function GoogleIcon() {

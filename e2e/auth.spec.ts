@@ -13,6 +13,19 @@ test.describe('비로그인 접근 차단', () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
+  test('파비콘은 로그인 없이 받을 수 있다', async ({ page, request }) => {
+    await page.goto('/login');
+    const icons = page.locator('link[rel="icon"], link[rel="apple-touch-icon"]');
+    await expect(icons).toHaveCount(2);
+    for (const href of await icons.evaluateAll((links) =>
+      links.map((link) => link.getAttribute('href') ?? ''),
+    )) {
+      const res = await request.get(href, { maxRedirects: 0 });
+      expect(res.status(), href).toBe(200);
+      expect(res.headers()['content-type'], href).toMatch(/^image\//);
+    }
+  });
+
   test('이미지 API 는 401', async ({ request }) => {
     const res = await request.get(`/api/image/${FAKE.imageInRoot}`);
     expect(res.status()).toBe(401);

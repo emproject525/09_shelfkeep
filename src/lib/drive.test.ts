@@ -14,8 +14,11 @@ const { getCoverImageId, getEpisodeImages, getWork, listWorks, openImage } =
   await import('./drive');
 
 describe('drive 도메인', () => {
-  it('루트 바로 아래 폴더를 작품으로 정렬해 반환한다', async () => {
-    expect((await listWorks()).map((work) => work.name)).toEqual(['단편', '테스트 웹툰']);
+  it('루트 바로 아래 폴더를 작품으로 정렬하고 종류를 함께 반환한다', async () => {
+    expect(await listWorks()).toEqual([
+      { id: 'fakework0002', name: '단편', kind: '웹소설' },
+      { id: 'fakework0001', name: '테스트 웹툰', kind: '웹툰' },
+    ]);
   });
 
   it('회차를 자연 정렬한다', async () => {
@@ -33,9 +36,9 @@ describe('drive 도메인', () => {
     });
   });
 
-  it('info.txt 가 없으면 정보는 비어 있고 회차에도 영향이 없다', async () => {
+  it('info.txt 에 있는 항목만 채우고 회차에는 영향이 없다', async () => {
     const result = await getWork('fakework0002');
-    expect(result?.info).toEqual({});
+    expect(result?.info).toEqual({ kind: '웹소설' });
     expect(result?.episodes.map((episode) => episode.name)).toEqual(['본문']);
   });
 

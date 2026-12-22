@@ -6,6 +6,7 @@ export type WorkInfo = {
   authorTwitter?: string;
   platform?: string;
 };
-export type Work = { id: string; name: string };
+/** kind 는 info.txt 의 종류. 없으면 undefined */
+export type Work = { id: string; name: string; kind?: WorkKind };
 export type Episode = { id: string; name: string };
 export type ImageFile = { id: string; name: string };

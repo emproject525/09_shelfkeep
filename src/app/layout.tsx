@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Inconsolata } from 'next/font/google';
 import localFont from 'next/font/local';
 import './globals.css';
 
@@ -10,9 +11,18 @@ const pretendard = localFont({
   variable: '--font-pretendard',
 });
 
+// 워드마크(Shelfkeep) 전용 고정폭 글꼴. Consolas 는 재배포할 수 없어서
+// Windows 에선 시스템 Consolas, 그 외에선 Consolas 계열의 무료 글꼴 Inconsolata 를 쓴다.
+const inconsolata = Inconsolata({
+  subsets: ['latin'],
+  weight: '700',
+  display: 'swap',
+  variable: '--font-inconsolata',
+});
+
 export const metadata: Metadata = {
   title: 'shelfkeep',
-  description: '내가 산 작품을 지키는 개인 서재',
+  description: '개인 라이브러리',
   // 개인 전용 사이트이므로 검색엔진 노출을 막는다.
   robots: { index: false, follow: false },
 };
@@ -25,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="ko" className={`${pretendard.variable} h-full antialiased`}>
+    <html lang="ko" className={`${pretendard.variable} ${inconsolata.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

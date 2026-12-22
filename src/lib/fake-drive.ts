@@ -14,6 +14,7 @@ import type { DriveSource } from './drive-source';
  * │   ├── 2화 (fakeep000002) / 01.png
  * │   └── 10화 (fakeep000010) / 01.png      ← 자연 정렬 확인용
  * └── 단편 (fakework0002)
+ *     ├── info.txt                          ← 종류만 있는 정보
  *     ├── 01.webp, 02.webp                  ← '본문' 회차
  */
 export const FAKE_ROOT_ID = 'fakeroot0000';
@@ -43,6 +44,7 @@ const FILES: DriveFile[] = [
   image('fakeimg02_01', '01.png', 'fakeep000002'),
   image('fakeimg10_01', '01.png', 'fakeep000010'),
   folder('fakework0002', '단편', FAKE_ROOT_ID),
+  { id: 'fakeinfo0002', name: 'info.txt', mimeType: 'text/plain', parents: ['fakework0002'] },
   image('fakeshort_01', '01.webp', 'fakework0002', 'image/webp'),
   image('fakeshort_02', '02.webp', 'fakework0002', 'image/webp'),
   // 루트 밖 이미지: 이미지 API 가 거부해야 한다.
@@ -53,6 +55,7 @@ const FILES: DriveFile[] = [
 const TEXTS: Record<string, string> = {
   fakeinfo0001:
     '종류: 웹툰\n작가: 테스트 작가\n작가 트위터: @shelfkeep_test\n플랫폼: 테스트 플랫폼\n',
+  fakeinfo0002: '종류: 웹소설\n',
 };
 
 // 1x1 투명 PNG (webp 도 이 바이트로 응답한다. 테스트에서는 내용이 아닌 응답 여부만 본다.)

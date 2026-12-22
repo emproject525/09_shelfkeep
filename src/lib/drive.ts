@@ -20,15 +20,21 @@ export { isDriveId } from './drive-utils';
  * 서재 도메인 계층. 폴더 구조 규칙은 docs/drive.md 참고.
  */
 
-/** 루트 폴더 아래의 작품 목록 */
+/**
+ * 루트 폴더 아래의 작품 목록. 종류 필터를 위해 작품마다 info.txt 의 종류를 함께 담는다.
+ * (작품별 getWork 는 캐시되고 표지/상세 페이지와 공유된다.)
+ */
 export async function listWorks(): Promise<Work[]> {
   'use cache';
   cacheLife('minutes');
   const children = await getDriveSource().listChildren(env.driveRootFolderId);
-  return children
-    .filter(isFolder)
-    .map(({ id, name }) => ({ id, name }))
-    .sort(compareByName);
+  const folders = children.filter(isFolder).sort(compareByName);
+  return Promise.all(
+    folders.map(async ({ id, name }) => {
+      const kind = (await getWork(id))?.info.kind;
+      return kind ? { id, name, kind } : { id, name };
+    }),
+  );
 }
 
 /** 작품, 작품 정보(info.txt), 회차 목록. 루트 바로 아래 작품 폴더가 아니면 null */

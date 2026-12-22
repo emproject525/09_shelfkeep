@@ -10,7 +10,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="mt-8 self-start text-sm underline underline-offset-4 hover:text-stamp"
+        className="mt-8 self-start text-sm underline underline-offset-4 hover:text-accent"
       >
         서재로 돌아가기
       </Link>

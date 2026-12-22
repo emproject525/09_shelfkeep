@@ -5,6 +5,7 @@ import { Loading } from '@/components/Loading';
 import { requireUser } from '@/lib/auth';
 import { getEpisodeImages, getWork, isDriveId } from '@/lib/drive';
 import type { Episode } from '@/lib/types';
+import { formatCount } from '@/lib/format';
 
 type Params = PageProps<'/works/[workId]/[episodeId]'>['params'];
 
@@ -51,7 +52,7 @@ async function Viewer({ params }: { params: Params }) {
             <p className="hidden truncate text-xs text-ink-soft sm:block">{work.work.name}</p>
           </div>
           <p className="shrink-0 text-xs text-ink-soft tabular-nums">
-            {index + 1} / {work.episodes.length}
+            {formatCount(index + 1)} / {formatCount(work.episodes.length)}
           </p>
         </div>
       </header>

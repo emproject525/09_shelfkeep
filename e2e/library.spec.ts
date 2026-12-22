@@ -11,7 +11,49 @@ test.describe('서재', () => {
     await expect(works.first()).toContainText(FAKE.webtoon.name);
 
     await page.getByPlaceholder('작품 검색').fill('없는작품');
-    await expect(page.getByText('검색 결과가 없습니다.')).toBeVisible();
+    await expect(page.getByText('조건에 맞는 작품이 없습니다.')).toBeVisible();
+  });
+
+  test('종류로 거르고, 상세에서 돌아와도 필터가 유지된다', async ({ page }) => {
+    await page.goto('/');
+    const works = page.getByRole('main').getByRole('listitem');
+    const filter = page.getByRole('group', { name: '종류' });
+    await expect(works).toHaveCount(2);
+
+    await filter.getByRole('button', { name: /웹툰/ }).click();
+    await expect(page).toHaveURL(/\?kind=webtoon$/);
+    await expect(works).toHaveCount(1);
+    await expect(works.first()).toContainText(FAKE.webtoon.name);
+
+    await filter.getByRole('button', { name: /웹소설/ }).click();
+    await expect(works).toHaveCount(1);
+    await expect(works.first()).toContainText(FAKE.short.name);
+
+    await works.first().getByRole('link').click();
+    await expect(page.getByRole('heading', { name: FAKE.short.name })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\?kind=novel$/);
+    await expect(filter.getByRole('button', { name: /웹소설/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(works).toHaveCount(1);
+
+    await filter.getByRole('button', { name: /전체/ }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(works).toHaveCount(2);
+  });
+
+  test('표지를 못 불러오면 제목을 크게 찍은 표지로 대체한다', async ({ page }) => {
+    await page.route('**/api/cover/**', (route) => route.fulfill({ status: 404 }));
+    await page.goto('/');
+    const card = page
+      .getByRole('main')
+      .getByRole('listitem')
+      .filter({ hasText: FAKE.webtoon.name });
+    await expect(card.getByRole('img')).toHaveCount(0);
+    // 카드 아래 제목과 표지 자리 제목, 두 번 보인다.
+    await expect(card.getByText(FAKE.webtoon.name, { exact: true })).toHaveCount(2);
   });
 
   test('작품 목록은 화면 크기에 따라 열 수가 달라진다', async ({ page, isMobile }) => {
