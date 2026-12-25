@@ -47,6 +47,15 @@ export const env = {
       .map((email) => email.trim().toLowerCase())
       .filter(Boolean);
   },
+  /**
+   * (선택) 읽은 위치 저장소 (Upstash Redis REST). 없으면 기록 기능만 꺼진다.
+   * Vercel 마켓플레이스 연결 시 들어오는 KV_REST_API_* 이름과 Upstash 기본 이름을 모두 받는다.
+   */
+  get progressStore(): { url: string; token: string } | undefined {
+    const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+    const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+    return url && token ? { url, token } : undefined;
+  },
   /** 배포 주소. 비우면 요청 origin 을 사용한다. */
   get appUrl(): string | undefined {
     return process.env.APP_URL || undefined;

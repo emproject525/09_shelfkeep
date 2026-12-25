@@ -10,7 +10,14 @@ import { formatCount } from '@/lib/format';
 /** URL(?kind=) 값 ↔ 종류. 작품 상세에서 돌아와도 필터가 유지되도록 URL 에 둔다. */
 const KIND_PARAMS: Record<string, WorkKind> = { webtoon: '웹툰', novel: '웹소설' };
 
-export function WorkList({ works }: { works: Work[] }) {
+export function WorkList({
+  works,
+  readingLabels = {},
+}: {
+  works: Work[];
+  /** workId → 읽은 위치 문구 ('12화 읽는 중') */
+  readingLabels?: Record<string, string>;
+}) {
   const [query, setQuery] = useState('');
   const router = useRouter();
   const pathname = usePathname();
@@ -105,6 +112,9 @@ export function WorkList({ works }: { works: Work[] }) {
                   {work.name}
                 </p>
                 {work.kind && <p className="mt-0.5 text-xs text-ink-soft">{work.kind}</p>}
+                {readingLabels[work.id] && (
+                  <p className="mt-0.5 truncate text-xs text-accent">{readingLabels[work.id]}</p>
+                )}
               </Link>
             </li>
           ))}

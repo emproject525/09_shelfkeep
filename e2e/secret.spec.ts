@@ -15,7 +15,12 @@ test.describe('따로 모은 폴더', () => {
 
     await works.filter({ hasText: FAKE.secret.name }).getByRole('link').click();
     await expect(page.getByRole('heading', { name: FAKE.secret.name })).toBeVisible();
-    await page.getByRole('link', { name: '첫 화 보기' }).click();
+    await page
+      .getByRole('main')
+      .getByRole('listitem')
+      .filter({ hasText: '1화' })
+      .getByRole('link')
+      .click();
     await expect(page.getByRole('main').getByRole('img')).toHaveCount(1);
   });
 

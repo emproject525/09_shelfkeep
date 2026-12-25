@@ -86,8 +86,12 @@ test.describe('서재', () => {
       'https://x.com/shelfkeep_test',
     );
     const episodes = page.getByRole('main').getByRole('listitem');
-    // 목차는 '순번 + 회차명' 으로 표시된다.
-    await expect(episodes).toHaveText([/^01\s*1화$/, /^02\s*2화$/, /^03\s*10화$/]);
+    // 목차는 '순번 + 회차명' 으로 표시된다. (다른 테스트가 남긴 기록으로 '읽는 중' 이 붙을 수 있다)
+    await expect(episodes).toHaveText([
+      /^01\s*1화(읽는 중)?$/,
+      /^02\s*2화(읽는 중)?$/,
+      /^03\s*10화(읽는 중)?$/,
+    ]);
   });
 
   // 스트리밍 렌더링이라 HTTP 상태는 200 일 수 있다. 화면에 not-found 가 보이는지로 확인한다.
@@ -142,7 +146,13 @@ test.describe('뷰어', () => {
 
   test('작품 폴더에 바로 있는 이미지는 본문 회차로 보인다', async ({ page }) => {
     await page.goto(`/works/${FAKE.short.id}`);
-    await page.getByRole('link', { name: '첫 화 보기' }).click();
+    // 다른 테스트가 남긴 읽은 위치에 따라 버튼 문구가 달라지므로 목차에서 연다.
+    await page
+      .getByRole('main')
+      .getByRole('listitem')
+      .filter({ hasText: '본문' })
+      .getByRole('link')
+      .click();
     await expect(page.getByRole('banner').getByText('본문', { exact: true })).toBeVisible();
     await expect(page.getByRole('main').getByRole('img')).toHaveCount(2);
   });
@@ -150,11 +160,16 @@ test.describe('뷰어', () => {
   test('텍스트 회차를 읽고 이미지 회차와 이어서 이동한다', async ({ page }) => {
     await page.goto(`/works/${FAKE.short.id}`);
     await expect(page.getByRole('main').getByRole('listitem')).toHaveText([
-      /^01\s*본문$/,
-      /^02\s*제1화$/,
-      /^03\s*제2화$/,
+      /^01\s*본문(읽는 중)?$/,
+      /^02\s*제1화(읽는 중)?$/,
+      /^03\s*제2화(읽는 중)?$/,
     ]);
-    await page.getByRole('link', { name: /제1화/ }).click();
+    await page
+      .getByRole('main')
+      .getByRole('listitem')
+      .filter({ hasText: '제1화' })
+      .getByRole('link')
+      .click();
     const article = page.getByRole('article');
     // 줄마다 <p>. 빈 줄은 빈 문단으로 남는다.
     await expect(article.locator('p')).toHaveText([

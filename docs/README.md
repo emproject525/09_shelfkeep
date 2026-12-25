@@ -13,6 +13,7 @@
 | [architecture.md](./architecture.md) | 시스템 구성, 요청 흐름, 디렉터리 구조, 캐시          |
 | [auth.md](./auth.md)                 | 로그인 흐름, 접근 제한, 세션                         |
 | [drive.md](./drive.md)               | 드라이브 폴더 규칙, 지원 형식, 정렬, 표지, 접근 범위 |
+| [progress.md](./progress.md)         | 읽은 위치 기록 (저장 시점, 복원, 표시, 장애 대응)    |
 | [env.md](./env.md)                   | 환경 변수 전체 목록                                  |
 | [setup.md](./setup.md)               | Google Cloud Console, 로컬 실행, Vercel 배포 절차    |
 | [development.md](./development.md)   | 스크립트, Git 훅(하네스), 코드 스타일                |

@@ -4,6 +4,8 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { WorkList } from '@/components/WorkList';
 import { requireUser } from '@/lib/auth';
 import { accessibleRoots, listWorks } from '@/lib/drive';
+import { progressLabel } from '@/lib/progress';
+import { getAllProgress } from '@/lib/progress-store';
 
 export default function HomePage() {
   return (
@@ -20,6 +22,13 @@ export default function HomePage() {
 
 async function Library() {
   const user = await requireUser();
-  const works = await listWorks(accessibleRoots(user.email));
-  return <WorkList works={works} />;
+  const [works, progress] = await Promise.all([
+    listWorks(accessibleRoots(user.email)),
+    getAllProgress(user.email),
+  ]);
+  // 카드에는 문구만 넘긴다 (workId → '12화 읽는 중')
+  const readingLabels = Object.fromEntries(
+    Object.entries(progress).map(([workId, item]) => [workId, progressLabel(item)]),
+  );
+  return <WorkList works={works} readingLabels={readingLabels} />;
 }

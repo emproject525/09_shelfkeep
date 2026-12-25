@@ -60,6 +60,19 @@
 | `/api/image/*`, `/api/cover/*`                                                                   | 401                    |
 | `/login`, `/api/auth/*`, `/_next/static/*`, `robots.txt`, 파비콘(`/icon.svg`, `/apple-icon.png`) | 공개                   |
 
+## 보안 헤더
+
+모든 응답에 `next.config.ts` 의 헤더를 붙인다.
+
+| 헤더                                                   | 목적                                                       |
+| ------------------------------------------------------ | ---------------------------------------------------------- |
+| `X-Frame-Options: DENY`, `CSP: frame-ancestors 'none'` | 다른 사이트의 iframe 삽입(clickjacking) 차단               |
+| `X-Content-Type-Options: nosniff`                      | 응답 형식 추측 금지                                        |
+| `Referrer-Policy: same-origin`                         | 외부 링크로 나갈 때 작품·회차 주소(Drive id)를 넘기지 않음 |
+| `Permissions-Policy`                                   | 카메라·마이크·위치 사용 안 함                              |
+
+전체 CSP(script-src)는 보기 설정의 첫 페인트 전 인라인 스크립트 때문에 걸지 않는다.
+
 공개 경로는 `src/proxy.ts` 의 `matcher` 가 정한다. `public/` 에 새 파일을 넣어도 기본은 로그인 필요이므로,
 로그인 화면에서 쓸 자원은 인라인으로 넣거나 matcher 에 추가한다.
 

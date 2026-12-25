@@ -9,6 +9,8 @@ import { accessibleRoots, getWork, isDriveId } from '@/lib/drive';
 import type { WorkInfo } from '@/lib/types';
 import { twitterHandle } from '@/lib/work-info';
 import { formatCount } from '@/lib/format';
+import { progressLabel } from '@/lib/progress';
+import { getWorkProgress } from '@/lib/progress-store';
 
 export default function WorkPage({ params }: PageProps<'/works/[workId]'>) {
   return (
@@ -26,13 +28,31 @@ export default function WorkPage({ params }: PageProps<'/works/[workId]'>) {
 async function WorkDetail({ params }: Pick<PageProps<'/works/[workId]'>, 'params'>) {
   const user = await requireUser();
   const { workId } = await params;
-  const result = isDriveId(workId) ? await getWork(workId, accessibleRoots(user.email)) : null;
+  if (!isDriveId(workId)) {
+    notFound();
+  }
+  const [result, progress] = await Promise.all([
+    getWork(workId, accessibleRoots(user.email)),
+    getWorkProgress(user.email, workId),
+  ]);
   if (!result) {
     notFound();
   }
   const { work, info, episodes } = result;
-  const first = episodes[0];
   const digits = String(episodes.length).length;
+
+  // 읽은 위치: 읽는 중이면 그 회차를 이어서, 끝까지 읽었으면 다음 회차로.
+  const readIndex = progress ? episodes.findIndex((item) => item.id === progress.episodeId) : -1;
+  const reading = readIndex >= 0 ? episodes[readIndex] : undefined;
+  const nextAfterRead = progress?.done ? episodes[readIndex + 1] : undefined;
+  const target = nextAfterRead ?? reading ?? episodes[0];
+  const targetLabel = nextAfterRead
+    ? `${nextAfterRead.name} 보기`
+    : reading
+      ? `${reading.name} 이어 보기`
+      : '첫 화 보기';
+  /** 이 순번보다 앞의 회차는 읽은 것으로 흐리게 표시 */
+  const readUntil = readIndex < 0 ? 0 : progress?.done ? readIndex + 1 : readIndex;
 
   return (
     <>
@@ -54,13 +74,18 @@ async function WorkDetail({ params }: Pick<PageProps<'/works/[workId]'>, 'params
               </h1>
             </div>
             <WorkInfoList info={info} />
-            <p className="text-sm text-ink-soft">총 {formatCount(episodes.length)}화</p>
-            {first && (
+            <p className="text-sm text-ink-soft">
+              총 {formatCount(episodes.length)}화
+              {progress && reading && (
+                <span className="text-accent"> · {progressLabel(progress)}</span>
+              )}
+            </p>
+            {target && (
               <Link
-                href={`/works/${work.id}/${first.id}`}
+                href={`/works/${work.id}/${target.id}`}
                 className="mt-1 self-start bg-ink px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-accent md:self-stretch md:text-center"
               >
-                첫 화 보기
+                {targetLabel}
               </Link>
             )}
           </div>
@@ -81,9 +106,14 @@ async function WorkDetail({ params }: Pick<PageProps<'/works/[workId]'>, 'params
                     <span className="w-8 shrink-0 text-ink-soft tabular-nums">
                       {String(index + 1).padStart(Math.max(2, digits), '0')}
                     </span>
-                    <span className="min-w-0 flex-1 truncate group-hover:text-accent group-hover:underline group-hover:underline-offset-4">
+                    <span
+                      className={`min-w-0 flex-1 truncate group-hover:text-accent group-hover:underline group-hover:underline-offset-4 ${index < readUntil ? 'text-ink-soft/70' : ''}`}
+                    >
                       {episode.name}
                     </span>
+                    {index === readIndex && !progress?.done && (
+                      <span className="shrink-0 text-xs text-accent">읽는 중</span>
+                    )}
                   </Link>
                 </li>
               ))}

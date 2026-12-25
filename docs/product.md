@@ -11,7 +11,8 @@
 - Google Drive 의 지정 폴더에 있는 이미지(png / jpg / jpeg / webp)와 텍스트(.txt)를 작품 → 회차 구조로 보여준다.
 - 허용된 구글 계정 한 명(또는 소수)만 접근한다.
 - 반응형 UI (모바일 ~ 데스크톱)
-- 저장소는 Drive, 사이트는 읽기 전용 뷰어. DB 없음.
+- 저장소는 Drive, 사이트는 읽기 전용 뷰어. 작품 데이터용 DB 는 없다.
+- 계정별 읽은 위치만 Upstash Redis 에 저장한다 (선택 기능, [progress.md](./progress.md)).
 
 ## 하지 않는 것
 

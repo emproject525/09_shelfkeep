@@ -16,7 +16,7 @@
 
 - 프레임워크: Next.js 16 (App Router, Cache Components, Turbopack), React 19, Tailwind CSS 4
 - 런타임: Node.js (Vercel Functions). 이미지 스트리밍 때문에 Edge 가 아닌 Node 런타임을 쓴다.
-- 저장소: Google Drive 만 사용. DB 없음.
+- 저장소: 작품은 Google Drive 만 사용. 읽은 위치만 Upstash Redis (선택, 없거나 장애여도 동작) → [progress.md](./progress.md)
 
 ## 요청 흐름
 

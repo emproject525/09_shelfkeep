@@ -14,6 +14,8 @@
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | ✅   | 서비스 계정 키 JSON **파일 전체**를 base64 인코딩한 값 (JSON 원문도 허용). `base64 -i key.json \| tr -d '\n'` |
 | `DRIVE_ROOT_FOLDER_ID`       | ✅   | 루트 폴더 id (폴더 URL `/folders/` 뒤)                                                                        |
 | `SECRET_FOLDER_ID`           |      | 따로 모은 폴더 id. `SECRET_EMAILS` 계정에만 기본 루트와 합쳐 한 목록으로 보인다                               |
+| `UPSTASH_REDIS_REST_URL`     |      | 읽은 위치 저장소 주소. Vercel 마켓플레이스 연결 시 들어오는 `KV_REST_API_URL` 도 받는다                       |
+| `UPSTASH_REDIS_REST_TOKEN`   |      | 읽은 위치 저장소 토큰 (`KV_REST_API_TOKEN` 도 받음). 둘 다 없으면 기록 기능만 꺼진다                          |
 | `SECRET_EMAILS`              |      | 따로 모은 폴더를 볼 계정, 쉼표 구분. `ALLOWED_EMAILS` 에도 있어야 로그인할 수 있다                            |
 | `APP_URL`                    |      | 배포 주소. OAuth 리디렉션 URI 계산에 사용. 비우면 요청 origin                                                 |
 

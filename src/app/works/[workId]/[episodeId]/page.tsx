@@ -2,11 +2,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Loading } from '@/components/Loading';
+import { ProgressTracker } from '@/components/ProgressTracker';
 import { ReaderSettingsButton } from '@/components/ReaderSettingsButton';
 import { requireUser } from '@/lib/auth';
 import { accessibleRoots, getEpisodeContent, getWork, isDriveId } from '@/lib/drive';
 import type { Episode } from '@/lib/types';
 import { formatCount } from '@/lib/format';
+import { getWorkProgress, isProgressEnabled } from '@/lib/progress-store';
 
 type Params = PageProps<'/works/[workId]/[episodeId]'>['params'];
 
@@ -25,9 +27,10 @@ async function Viewer({ params }: { params: Params }) {
   if (!isDriveId(workId) || !isDriveId(episodeId)) {
     notFound();
   }
-  const [work, episodeResult] = await Promise.all([
+  const [work, episodeResult, progress] = await Promise.all([
     getWork(workId, roots),
     getEpisodeContent(workId, episodeId, roots),
+    getWorkProgress(user.email, workId),
   ]);
   if (!work || !episodeResult) {
     notFound();
@@ -37,6 +40,11 @@ async function Viewer({ params }: { params: Params }) {
   const index = work.episodes.findIndex((item) => item.id === episodeId);
   const prev = work.episodes[index - 1];
   const next = work.episodes[index + 1];
+  // 이 회차를 읽다가 나갔으면 그 자리로. 끝까지 읽은 회차는 처음부터.
+  const restore =
+    progress && progress.episodeId === episodeId && !progress.done
+      ? { index: progress.index, offset: progress.offset }
+      : null;
 
   return (
     <>
@@ -73,6 +81,7 @@ async function Viewer({ params }: { params: Params }) {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={image.id}
+                data-anchor
                 src={`/api/image/${image.id}`}
                 alt={`${episode.name} ${i + 1}`}
                 loading={i < 3 ? 'eager' : 'lazy'}
@@ -85,6 +94,14 @@ async function Viewer({ params }: { params: Params }) {
       </main>
 
       <EpisodeNav workId={workId} prev={prev} next={next} />
+      {isProgressEnabled() && (
+        <ProgressTracker
+          workId={workId}
+          episodeId={episodeId}
+          episodeName={episode.name}
+          restore={restore}
+        />
+      )}
       {next?.type === 'images' && (
         <Suspense fallback={null}>
           <PrefetchEpisode workId={workId} episodeId={next.id} roots={roots} />
@@ -111,11 +128,11 @@ function TextBody({ text }: { text: string | null }) {
       {lines.map((line, i) =>
         // 줄 순서가 바뀌지 않는 정적 본문이라 index 를 key 로 쓴다.
         line.trim() ? (
-          <p key={i} className="whitespace-pre-wrap">
+          <p key={i} data-anchor className="whitespace-pre-wrap">
             {line}
           </p>
         ) : (
-          <p key={i} aria-hidden="true">
+          <p key={i} data-anchor aria-hidden="true">
             <br />
           </p>
         ),

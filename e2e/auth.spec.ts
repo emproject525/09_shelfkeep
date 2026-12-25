@@ -26,6 +26,15 @@ test.describe('비로그인 접근 차단', () => {
     }
   });
 
+  test('보안 헤더를 붙인다', async ({ request }) => {
+    const res = await request.get('/login');
+    const headers = res.headers();
+    expect(headers['x-frame-options']).toBe('DENY');
+    expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(headers['x-content-type-options']).toBe('nosniff');
+    expect(headers['referrer-policy']).toBe('same-origin');
+  });
+
   test('이미지 API 는 401', async ({ request }) => {
     const res = await request.get(`/api/image/${FAKE.imageInRoot}`);
     expect(res.status()).toBe(401);
