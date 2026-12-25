@@ -5,7 +5,7 @@ import { Cover } from '@/components/Cover';
 import { Loading } from '@/components/Loading';
 import { SiteHeader } from '@/components/SiteHeader';
 import { requireUser } from '@/lib/auth';
-import { getWork, isDriveId } from '@/lib/drive';
+import { accessibleRoots, getWork, isDriveId } from '@/lib/drive';
 import type { WorkInfo } from '@/lib/types';
 import { twitterHandle } from '@/lib/work-info';
 import { formatCount } from '@/lib/format';
@@ -24,9 +24,9 @@ export default function WorkPage({ params }: PageProps<'/works/[workId]'>) {
 }
 
 async function WorkDetail({ params }: Pick<PageProps<'/works/[workId]'>, 'params'>) {
-  await requireUser();
+  const user = await requireUser();
   const { workId } = await params;
-  const result = isDriveId(workId) ? await getWork(workId) : null;
+  const result = isDriveId(workId) ? await getWork(workId, accessibleRoots(user.email)) : null;
   if (!result) {
     notFound();
   }

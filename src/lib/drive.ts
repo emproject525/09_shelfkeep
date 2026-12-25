@@ -19,34 +19,57 @@ export { isDriveId } from './drive-utils';
 
 /**
  * 서재 도메인 계층. 폴더 구조 규칙은 docs/drive.md 참고.
+ *
+ * 루트 폴더는 여러 개일 수 있다 (기본 루트 + 지정 계정만 보는 따로 모은 폴더).
+ * 공개 함수는 모두 "이 사용자가 볼 수 있는 루트 목록(roots)"을 받아 그 안에서만 찾는다.
+ * roots 는 accessibleRoots(email) 로 서버에서 만든다. 클라이언트 입력으로 받지 않는다.
  */
 
+/** 이 이메일이 볼 수 있는 루트 폴더 id 목록 (기본 루트 + 권한이 있으면 따로 모은 폴더) */
+export function accessibleRoots(email: string): string[] {
+  const roots = [env.driveRootFolderId];
+  const secret = env.secretFolderId;
+  if (secret && env.secretEmails.includes(email.toLowerCase())) {
+    roots.push(secret);
+  }
+  return roots;
+}
+
+/** 사이트가 다루는 모든 루트. 이미지가 어느 루트 소속인지 찾을 때만 쓴다. */
+function allRoots(): string[] {
+  const secret = env.secretFolderId;
+  return secret ? [env.driveRootFolderId, secret] : [env.driveRootFolderId];
+}
+
 /**
- * 루트 폴더 아래의 작품 목록. 종류 필터를 위해 작품마다 info.txt 의 종류를 함께 담는다.
+ * 볼 수 있는 모든 루트 아래의 작품을 한 목록으로 합쳐 이름순 정렬한다.
+ * 종류 필터를 위해 작품마다 info.txt 의 종류를 함께 담는다.
  * (작품별 getWork 는 캐시되고 표지/상세 페이지와 공유된다.)
  */
-export async function listWorks(): Promise<Work[]> {
+export async function listWorks(roots: string[]): Promise<Work[]> {
   'use cache';
   cacheLife('minutes');
-  const children = await getDriveSource().listChildren(env.driveRootFolderId);
+  const source = getDriveSource();
+  const children = (await Promise.all(roots.map((root) => source.listChildren(root)))).flat();
   const folders = children.filter(isFolder).sort(compareByName);
   return Promise.all(
     folders.map(async ({ id, name }) => {
-      const kind = (await getWork(id))?.info.kind;
+      const kind = (await getWork(id, roots))?.info.kind;
       return kind ? { id, name, kind } : { id, name };
     }),
   );
 }
 
-/** 작품, 작품 정보(info.txt), 회차 목록. 루트 바로 아래 작품 폴더가 아니면 null */
+/** 작품, 작품 정보(info.txt), 회차 목록. 볼 수 있는 루트 바로 아래 작품 폴더가 아니면 null */
 export async function getWork(
   workId: string,
+  roots: string[],
 ): Promise<{ work: Work; info: WorkInfo; episodes: Episode[] } | null> {
   'use cache';
   cacheLife('minutes');
   const source = getDriveSource();
   const file = await source.getFile(workId);
-  if (!file || !isFolder(file) || !file.parents.includes(env.driveRootFolderId)) {
+  if (!file || !isFolder(file) || !file.parents.some((parent) => roots.includes(parent))) {
     return null;
   }
   const children = await source.listChildren(workId);
@@ -98,10 +121,11 @@ const TEXT_EPISODE_MAX_BYTES = 5 * 1024 * 1024;
 export async function getEpisodeContent(
   workId: string,
   episodeId: string,
+  roots: string[],
 ): Promise<{ episode: Episode; images: ImageFile[]; text: string | null } | null> {
   'use cache';
   cacheLife('minutes');
-  const work = await getWork(workId);
+  const work = await getWork(workId, roots);
   const episode = work?.episodes.find((item) => item.id === episodeId);
   if (!episode) {
     return null;
@@ -115,10 +139,10 @@ export async function getEpisodeContent(
 }
 
 /** 표지 이미지 id: cover.* 가 있으면 그것, 없으면 첫 이미지 회차의 첫 이미지 */
-export async function getCoverImageId(workId: string): Promise<string | null> {
+export async function getCoverImageId(workId: string, roots: string[]): Promise<string | null> {
   'use cache';
   cacheLife('hours');
-  const work = await getWork(workId);
+  const work = await getWork(workId, roots);
   if (!work) {
     return null;
   }
@@ -132,56 +156,61 @@ export async function getCoverImageId(workId: string): Promise<string | null> {
   if (!first) {
     return null;
   }
-  const result = await getEpisodeContent(workId, first.id);
+  const result = await getEpisodeContent(workId, first.id, roots);
   return result?.images[0]?.id ?? null;
 }
 
 /**
- * 이미지 파일을 스트림으로 가져온다. 루트 폴더 하위의 이미지가 아니면 null.
+ * 이미지 파일을 스트림으로 가져온다. 볼 수 있는 루트 하위의 이미지가 아니면 null.
  * (서비스 계정에 다른 폴더가 공유돼 있어도 루트 밖 파일은 내보내지 않는다.)
  */
 export async function openImage(
   fileId: string,
+  roots: string[],
 ): Promise<{ stream: ReadableStream<Uint8Array>; mimeType: string } | null> {
   const meta = await getImageMeta(fileId);
-  if (!meta) {
+  if (!meta || !roots.includes(meta.rootId)) {
     return null;
   }
   return { stream: await getDriveSource().download(fileId), mimeType: meta.mimeType };
 }
 
 /**
- * 루트 하위 이미지인지 확인한 결과(MIME). 이미지마다 드는 Drive 메타데이터 요청을 줄이려고 캐시한다.
+ * 이미지의 MIME 과 소속 루트. 사이트 루트 하위의 이미지가 아니면 null.
+ * 이미지마다 드는 Drive 메타데이터 요청을 줄이려고 캐시한다 (사용자와 무관한 사실만 담는다).
  * 스트림(본문)은 크고 직렬화할 수 없어서 캐시하지 않는다.
  */
-async function getImageMeta(fileId: string): Promise<{ mimeType: string } | null> {
+async function getImageMeta(fileId: string): Promise<{ mimeType: string; rootId: string } | null> {
   'use cache';
   cacheLife('hours');
   const file = await getDriveSource().getFile(fileId);
-  if (!file || !isImage(file) || !(await isUnderRoot(file))) {
+  if (!file || !isImage(file)) {
     return null;
   }
-  return { mimeType: file.mimeType };
+  const rootId = await findRoot(file, allRoots());
+  return rootId ? { mimeType: file.mimeType, rootId } : null;
 }
 
-/** 이미지 → 회차/작품 → 루트 순으로 최대 2단계 위까지 확인한다. */
-async function isUnderRoot(file: DriveFile): Promise<boolean> {
-  const root = env.driveRootFolderId;
+/** 이미지 → 회차/작품 → 루트 순으로 최대 2단계 위까지 올라가 소속 루트를 찾는다. */
+async function findRoot(file: DriveFile, roots: string[]): Promise<string | null> {
+  const match = (ids: string[]) => ids.find((id) => roots.includes(id)) ?? null;
   for (const parentId of file.parents) {
-    if (parentId === root) {
-      return true;
+    if (roots.includes(parentId)) {
+      return parentId;
     }
     const parents = await getFolderParents(parentId);
-    if (parents.includes(root)) {
-      return true;
+    const viaParent = match(parents);
+    if (viaParent) {
+      return viaParent;
     }
     for (const grandId of parents) {
-      if ((await getFolderParents(grandId)).includes(root)) {
-        return true;
+      const viaGrand = match(await getFolderParents(grandId));
+      if (viaGrand) {
+        return viaGrand;
       }
     }
   }
-  return false;
+  return null;
 }
 
 async function getFolderParents(folderId: string): Promise<string[]> {

@@ -17,8 +17,14 @@ import type { DriveSource } from './drive-source';
  *     ├── info.txt                          ← 종류만 있는 정보
  *     ├── 제1화.txt (UTF-8), 제2화.txt (EUC-KR) ← 텍스트 회차
  *     ├── 01.webp, 02.webp                  ← '본문' 회차
+ *
+ * fakesecret00/  (따로 모은 폴더)
+ * └── 비밀 작품 (fakework0003)
+ *     └── 1화 (fakesecep001) / 01.png (fakesecimg01)
  */
 export const FAKE_ROOT_ID = 'fakeroot0000';
+/** 따로 모은 폴더 (SECRET_FOLDER_ID). 지정 계정에만 보인다. */
+export const FAKE_SECRET_ROOT_ID = 'fakesecret00';
 
 const folder = (id: string, name: string, parent: string): DriveFile => ({
   id,
@@ -50,6 +56,9 @@ const FILES: DriveFile[] = [
   { id: 'faketext0002', name: '제2화.txt', mimeType: 'text/plain', parents: ['fakework0002'] },
   image('fakeshort_01', '01.webp', 'fakework0002', 'image/webp'),
   image('fakeshort_02', '02.webp', 'fakework0002', 'image/webp'),
+  folder('fakework0003', '비밀 작품', FAKE_SECRET_ROOT_ID),
+  folder('fakesecep001', '1화', 'fakework0003'),
+  image('fakesecimg01', '01.png', 'fakesecep001'),
   // 루트 밖 이미지: 이미지 API 가 거부해야 한다.
   image('fakeoutside1', 'secret.png', 'someotherfolder'),
 ];

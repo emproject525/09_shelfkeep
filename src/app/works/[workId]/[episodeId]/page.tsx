@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import { Loading } from '@/components/Loading';
 import { ReaderSettingsButton } from '@/components/ReaderSettingsButton';
 import { requireUser } from '@/lib/auth';
-import { getEpisodeContent, getWork, isDriveId } from '@/lib/drive';
+import { accessibleRoots, getEpisodeContent, getWork, isDriveId } from '@/lib/drive';
 import type { Episode } from '@/lib/types';
 import { formatCount } from '@/lib/format';
 
@@ -19,14 +19,15 @@ export default function EpisodePage({ params }: PageProps<'/works/[workId]/[epis
 }
 
 async function Viewer({ params }: { params: Params }) {
-  await requireUser();
+  const user = await requireUser();
+  const roots = accessibleRoots(user.email);
   const { workId, episodeId } = await params;
   if (!isDriveId(workId) || !isDriveId(episodeId)) {
     notFound();
   }
   const [work, episodeResult] = await Promise.all([
-    getWork(workId),
-    getEpisodeContent(workId, episodeId),
+    getWork(workId, roots),
+    getEpisodeContent(workId, episodeId, roots),
   ]);
   if (!work || !episodeResult) {
     notFound();
@@ -86,7 +87,7 @@ async function Viewer({ params }: { params: Params }) {
       <EpisodeNav workId={workId} prev={prev} next={next} />
       {next?.type === 'images' && (
         <Suspense fallback={null}>
-          <PrefetchEpisode workId={workId} episodeId={next.id} />
+          <PrefetchEpisode workId={workId} episodeId={next.id} roots={roots} />
         </Suspense>
       )}
     </>
@@ -126,8 +127,16 @@ function TextBody({ text }: { text: string | null }) {
 /** 다음 화 앞부분 이미지를 남는 시간에 미리 받아 브라우저 캐시에 넣어둔다. */
 const PREFETCH_COUNT = 3;
 
-async function PrefetchEpisode({ workId, episodeId }: { workId: string; episodeId: string }) {
-  const result = await getEpisodeContent(workId, episodeId);
+async function PrefetchEpisode({
+  workId,
+  episodeId,
+  roots,
+}: {
+  workId: string;
+  episodeId: string;
+  roots: string[];
+}) {
+  const result = await getEpisodeContent(workId, episodeId, roots);
   return result?.images
     .slice(0, PREFETCH_COUNT)
     .map((image) => (

@@ -13,6 +13,8 @@
 | `AUTH_SECRET`                | ✅   | 세션 서명 키. `openssl rand -base64 32`. 바꾸면 전체 로그아웃                                                 |
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | ✅   | 서비스 계정 키 JSON **파일 전체**를 base64 인코딩한 값 (JSON 원문도 허용). `base64 -i key.json \| tr -d '\n'` |
 | `DRIVE_ROOT_FOLDER_ID`       | ✅   | 루트 폴더 id (폴더 URL `/folders/` 뒤)                                                                        |
+| `SECRET_FOLDER_ID`           |      | 따로 모은 폴더 id. `SECRET_EMAILS` 계정에만 기본 루트와 합쳐 한 목록으로 보인다                               |
+| `SECRET_EMAILS`              |      | 따로 모은 폴더를 볼 계정, 쉼표 구분. `ALLOWED_EMAILS` 에도 있어야 로그인할 수 있다                            |
 | `APP_URL`                    |      | 배포 주소. OAuth 리디렉션 URI 계산에 사용. 비우면 요청 origin                                                 |
 
 필수값은 사용 시점에 읽고, 없으면 즉시 에러를 낸다 (`src/lib/env.ts`).

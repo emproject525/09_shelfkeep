@@ -5,6 +5,8 @@ import { SignJWT } from 'jose';
 export const E2E_PORT = 3091;
 
 export const ALLOWED_EMAIL = 'e2e@example.com';
+/** 따로 모은 폴더까지 볼 수 있는 계정 (SECRET_EMAILS) */
+export const SECRET_EMAIL = 'secret@example.com';
 export const DENIED_EMAIL = 'intruder@example.com';
 const AUTH_SECRET = 'e2e-only-secret-do-not-use-in-production';
 
@@ -12,11 +14,13 @@ const AUTH_SECRET = 'e2e-only-secret-do-not-use-in-production';
 export const E2E_ENV: Record<string, string> = {
   E2E_FAKE_DRIVE: '1',
   AUTH_SECRET,
-  ALLOWED_EMAILS: ALLOWED_EMAIL,
+  ALLOWED_EMAILS: `${ALLOWED_EMAIL},${SECRET_EMAIL}`,
   GOOGLE_CLIENT_ID: 'e2e-client.apps.googleusercontent.com',
   GOOGLE_CLIENT_SECRET: 'e2e-client-secret',
   GOOGLE_SERVICE_ACCOUNT_KEY: '{}',
   DRIVE_ROOT_FOLDER_ID: 'fakeroot0000',
+  SECRET_FOLDER_ID: 'fakesecret00',
+  SECRET_EMAILS: SECRET_EMAIL,
   APP_URL: '',
 };
 
@@ -30,6 +34,7 @@ export const FAKE = {
     ep10: 'fakeep000010',
   },
   texts: { first: 'faketext0001', second: 'faketext0002' },
+  secret: { id: 'fakework0003', name: '비밀 작품', episode: 'fakesecep001', image: 'fakesecimg01' },
   imageInRoot: 'fakeimg01_01',
   imageOutsideRoot: 'fakeoutside1',
 } as const;

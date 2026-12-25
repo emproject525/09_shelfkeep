@@ -36,6 +36,17 @@ export const env = {
   get driveRootFolderId() {
     return required('DRIVE_ROOT_FOLDER_ID');
   },
+  /** (선택) 따로 모은 작품 폴더 id. SECRET_EMAILS 의 계정에만 기본 루트와 합쳐 보인다. */
+  get secretFolderId(): string | undefined {
+    return process.env.SECRET_FOLDER_ID || undefined;
+  },
+  /** (선택) 따로 모은 폴더를 볼 수 있는 계정. ALLOWED_EMAILS 에도 있어야 로그인할 수 있다. */
+  get secretEmails(): string[] {
+    return (process.env.SECRET_EMAILS ?? '')
+      .split(',')
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean);
+  },
   /** 배포 주소. 비우면 요청 origin 을 사용한다. */
   get appUrl(): string | undefined {
     return process.env.APP_URL || undefined;

@@ -3,7 +3,7 @@ import { Loading } from '@/components/Loading';
 import { SiteHeader } from '@/components/SiteHeader';
 import { WorkList } from '@/components/WorkList';
 import { requireUser } from '@/lib/auth';
-import { listWorks } from '@/lib/drive';
+import { accessibleRoots, listWorks } from '@/lib/drive';
 
 export default function HomePage() {
   return (
@@ -19,7 +19,7 @@ export default function HomePage() {
 }
 
 async function Library() {
-  await requireUser();
-  const works = await listWorks();
+  const user = await requireUser();
+  const works = await listWorks(accessibleRoots(user.email));
   return <WorkList works={works} />;
 }

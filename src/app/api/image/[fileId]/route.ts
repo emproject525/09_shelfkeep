@@ -1,13 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getSession } from '@/lib/auth';
-import { isDriveId, openImage } from '@/lib/drive';
+import { accessibleRoots, isDriveId, openImage } from '@/lib/drive';
 
 /**
  * 드라이브 이미지를 로그인한 사용자에게만 스트리밍한다.
  * 드라이브 공개 URL 을 쓰지 않으므로 파일은 계속 비공개로 유지된다.
  */
 export async function GET(_request: NextRequest, { params }: RouteContext<'/api/image/[fileId]'>) {
-  if (!(await getSession())) {
+  const session = await getSession();
+  if (!session) {
     return new NextResponse('Unauthorized', { status: 401 });
   }
   const { fileId } = await params;
@@ -15,7 +16,8 @@ export async function GET(_request: NextRequest, { params }: RouteContext<'/api/
     return new NextResponse('Not Found', { status: 404 });
   }
 
-  const image = await openImage(fileId);
+  // 볼 수 없는 루트(따로 모은 폴더 등)의 이미지는 존재를 드러내지 않도록 404
+  const image = await openImage(fileId, accessibleRoots(session.email));
   if (!image) {
     return new NextResponse('Not Found', { status: 404 });
   }
