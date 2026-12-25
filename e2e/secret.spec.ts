@@ -12,6 +12,9 @@ test.describe('따로 모은 폴더', () => {
     const works = page.getByRole('main').getByRole('listitem');
     await expect(works).toHaveCount(3);
     await expect(works).toContainText([FAKE.short.name, FAKE.secret.name, FAKE.webtoon.name]);
+    // 표지의 PRIVATE 표시는 따로 모은 작품에만
+    await expect(works.filter({ hasText: FAKE.secret.name }).getByText('PRIVATE')).toBeVisible();
+    await expect(page.getByRole('main').getByText('PRIVATE')).toHaveCount(1);
 
     await works.filter({ hasText: FAKE.secret.name }).getByRole('link').click();
     await expect(page.getByRole('heading', { name: FAKE.secret.name })).toBeVisible();

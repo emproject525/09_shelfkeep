@@ -6,8 +6,8 @@ export type WorkInfo = {
   authorTwitter?: string;
   platform?: string;
 };
-/** kind 는 info.txt 의 종류. 없으면 undefined */
-export type Work = { id: string; name: string; kind?: WorkKind };
+/** kind 는 info.txt 의 종류. private 은 따로 모은 폴더(SECRET_FOLDER_ID)의 작품 */
+export type Work = { id: string; name: string; kind?: WorkKind; private?: boolean };
 /** images: 폴더(또는 작품 폴더 자체)의 이미지 회차, text: 작품 폴더의 .txt 파일 회차 */
 export type EpisodeType = 'images' | 'text';
 export type Episode = { id: string; name: string; type: EpisodeType };

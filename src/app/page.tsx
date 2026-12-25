@@ -4,8 +4,6 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { WorkList } from '@/components/WorkList';
 import { requireUser } from '@/lib/auth';
 import { accessibleRoots, listWorks } from '@/lib/drive';
-import { progressLabel } from '@/lib/progress';
-import { getAllProgress } from '@/lib/progress-store';
 
 export default function HomePage() {
   return (
@@ -22,13 +20,7 @@ export default function HomePage() {
 
 async function Library() {
   const user = await requireUser();
-  const [works, progress] = await Promise.all([
-    listWorks(accessibleRoots(user.email)),
-    getAllProgress(user.email),
-  ]);
-  // 카드에는 문구만 넘긴다 (workId → '12화 읽는 중')
-  const readingLabels = Object.fromEntries(
-    Object.entries(progress).map(([workId, item]) => [workId, progressLabel(item)]),
-  );
-  return <WorkList works={works} readingLabels={readingLabels} />;
+  // 읽은 위치는 작품 페이지에서만 보여 준다 (서재에서는 저장소를 조회하지 않는다)
+  const works = await listWorks(accessibleRoots(user.email));
+  return <WorkList works={works} />;
 }

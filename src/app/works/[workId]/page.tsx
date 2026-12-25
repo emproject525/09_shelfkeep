@@ -65,7 +65,12 @@ async function WorkDetail({ params }: Pick<PageProps<'/works/[workId]'>, 'params
 
       <div className="mt-6 flex flex-col gap-8 md:flex-row md:gap-12">
         <aside className="flex gap-5 md:w-56 md:shrink-0 md:flex-col">
-          <Cover workId={work.id} title={work.name} className="w-28 shrink-0 sm:w-36 md:w-full" />
+          <Cover
+            workId={work.id}
+            title={work.name}
+            isPrivate={work.private}
+            className="w-28 shrink-0 sm:w-36 md:w-full"
+          />
           <div className="flex min-w-0 flex-col justify-end gap-3 md:justify-start">
             <div>
               {info.kind && <p className="mb-1 text-xs font-semibold text-accent">{info.kind}</p>}

@@ -35,7 +35,7 @@ async function waitForImages(page: Page) {
     .toBe(true);
 }
 
-test('떠날 때 위치를 저장하고, 작품·목록에 표시하고, 다시 열면 그 자리로 돌아간다', async ({
+test('떠날 때 위치를 저장하고, 작품 페이지에만 표시하고, 다시 열면 그 자리로 돌아간다', async ({
   page,
 }) => {
   await page.goto(viewer);
@@ -60,10 +60,11 @@ test('떠날 때 위치를 저장하고, 작품·목록에 표시하고, 다시 
   await expect(page.getByText('1화 읽는 중').first()).toBeVisible();
   expect(saves).toBe(1);
 
+  // 서재 카드에는 읽은 위치를 표시하지 않는다 (저장소 조회도 하지 않는다)
   await page.goto('/');
   await expect(
     page.getByRole('main').getByRole('listitem').filter({ hasText: FAKE.webtoon.name }),
-  ).toContainText('1화 읽는 중');
+  ).not.toContainText('읽는 중');
 
   // 다시 열면 저장한 자리로 (화면 폭이 같으니 거의 같은 스크롤 위치)
   await page.goto(`/works/${FAKE.webtoon.id}`);

@@ -25,4 +25,11 @@ describe('Cover', () => {
     expect(screen.getByText('테스트 웹툰')).toBeInTheDocument();
     vi.restoreAllMocks();
   });
+
+  it('따로 모은 작품이면 PRIVATE 표시를 붙인다', () => {
+    const { rerender } = render(<Cover workId="work123456" title="테스트 웹툰" isPrivate />);
+    expect(screen.getByText('PRIVATE')).toBeInTheDocument();
+    rerender(<Cover workId="work123456" title="테스트 웹툰" />);
+    expect(screen.queryByText('PRIVATE')).not.toBeInTheDocument();
+  });
 });

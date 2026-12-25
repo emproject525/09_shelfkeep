@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // 저장소가 실패해도 화면은 그대로 동작해야 한다: 모든 함수는 던지지 않고 '기록 없음'을 돌려준다.
-const { getAllProgress, getWorkProgress, saveProgress, isProgressEnabled } =
-  await import('./progress-store');
+const { getWorkProgress, saveProgress, isProgressEnabled } = await import('./progress-store');
 
 const stored = JSON.stringify({
   episodeId: 'fakeep000001',
@@ -47,7 +46,7 @@ describe('progress-store', () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
     expect(isProgressEnabled()).toBe(false);
-    await expect(getAllProgress('me@example.com')).resolves.toEqual({});
+    await expect(getWorkProgress('me@example.com', 'fakework0001')).resolves.toBeNull();
     await expect(saveProgress('me@example.com', input)).resolves.toBe(false);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
@@ -60,11 +59,11 @@ describe('progress-store', () => {
     expect(isProgressEnabled()).toBe(true);
   });
 
-  it('HGETALL 결과를 작품별 기록으로 바꾸고 깨진 값은 버린다', async () => {
-    respond({ result: ['fakework0001', stored, 'fakework0002', '{broken'] });
-    const result = await getAllProgress('me@example.com');
-    expect(Object.keys(result)).toEqual(['fakework0001']);
-    expect(result.fakework0001.episodeName).toBe('1화');
+  it('HGET 결과를 기록으로 바꾸고 깨진 값은 버린다', async () => {
+    respond({ result: stored });
+    expect((await getWorkProgress('me@example.com', 'fakework0001'))?.episodeName).toBe('1화');
+    respond({ result: '{broken' });
+    await expect(getWorkProgress('me@example.com', 'fakework0001')).resolves.toBeNull();
   });
 
   it('저장 요청은 계정별 해시에 HSET 한다', async () => {
@@ -83,7 +82,6 @@ describe('progress-store', () => {
 
   it('무료 한도 초과 등 에러 응답이면 기록 없음', async () => {
     respond({ error: 'ERR max requests limit exceeded' }, 400);
-    await expect(getAllProgress('me@example.com')).resolves.toEqual({});
     await expect(getWorkProgress('me@example.com', 'fakework0001')).resolves.toBeNull();
     await expect(saveProgress('me@example.com', input)).resolves.toBe(false);
   });
@@ -95,7 +93,6 @@ describe('progress-store', () => {
         throw new DOMException('The operation timed out.', 'TimeoutError');
       }),
     );
-    await expect(getAllProgress('me@example.com')).resolves.toEqual({});
     await expect(getWorkProgress('me@example.com', 'fakework0001')).resolves.toBeNull();
     await expect(saveProgress('me@example.com', input)).resolves.toBe(false);
   });

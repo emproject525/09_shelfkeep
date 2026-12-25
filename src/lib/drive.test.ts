@@ -106,11 +106,10 @@ describe('drive 도메인', () => {
     });
 
     it('두 루트의 작품을 한 목록으로 합쳐 이름순 정렬한다', async () => {
-      expect((await listWorks(BOTH)).map((work) => work.name)).toEqual([
-        '단편',
-        '비밀 작품',
-        '테스트 웹툰',
-      ]);
+      const works = await listWorks(BOTH);
+      expect(works.map((work) => work.name)).toEqual(['단편', '비밀 작품', '테스트 웹툰']);
+      // 따로 모은 폴더의 작품만 private
+      expect(works.map((work) => !!work.private)).toEqual([false, true, false]);
     });
 
     it('권한이 없으면 따로 모은 작품·회차·이미지·표지를 찾을 수 없다', async () => {
@@ -121,7 +120,12 @@ describe('drive 도메인', () => {
     });
 
     it('권한이 있으면 따로 모은 작품을 열 수 있다', async () => {
-      expect((await getWork('fakework0003', BOTH))?.work.name).toBe('비밀 작품');
+      expect((await getWork('fakework0003', BOTH))?.work).toEqual({
+        id: 'fakework0003',
+        name: '비밀 작품',
+        private: true,
+      });
+      expect((await getWork('fakework0001', BOTH))?.work.private).toBeUndefined();
       await expect(getCoverImageId('fakework0003', BOTH)).resolves.toBe('fakesecimg01');
       expect((await openImage('fakesecimg01', BOTH))?.mimeType).toBe('image/png');
     });

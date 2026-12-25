@@ -5,13 +5,15 @@ import { useEffect, useRef, useState } from 'react';
 type Props = {
   workId: string;
   title: string;
+  /** 따로 모은 폴더의 작품이면 표지 왼쪽 위에 PRIVATE 표시 */
+  isPrivate?: boolean;
   className?: string;
 };
 
 /**
  * 작품 표지. 표지를 못 불러오면 천 장정 책처럼 제목만 크게 찍힌 표지로 대체한다.
  */
-export function Cover({ workId, title, className = '' }: Props) {
+export function Cover({ workId, title, isPrivate = false, className = '' }: Props) {
   const [failed, setFailed] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
@@ -46,6 +48,21 @@ export function Cover({ workId, title, className = '' }: Props) {
           className="h-full w-full object-cover"
         />
       )}
+      {isPrivate && (
+        <span className="absolute top-1.5 left-1.5 flex items-center gap-1 rounded-[2px] bg-ink/85 px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-wider text-paper">
+          <LockIcon />
+          PRIVATE
+        </span>
+      )}
     </div>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg width="9" height="9" viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="2.5" y="7" width="11" height="8" rx="1" fill="currentColor" />
+      <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
   );
 }

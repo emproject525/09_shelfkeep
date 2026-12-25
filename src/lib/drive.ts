@@ -35,6 +35,12 @@ export function accessibleRoots(email: string): string[] {
   return roots;
 }
 
+/** 따로 모은 폴더 바로 아래의 작품인지 (표지에 PRIVATE 표시) */
+function isPrivateWork(file: DriveFile): boolean {
+  const secret = env.secretFolderId;
+  return !!secret && file.parents.includes(secret);
+}
+
 /** 사이트가 다루는 모든 루트. 이미지가 어느 루트 소속인지 찾을 때만 쓴다. */
 function allRoots(): string[] {
   const secret = env.secretFolderId;
@@ -53,9 +59,14 @@ export async function listWorks(roots: string[]): Promise<Work[]> {
   const children = (await Promise.all(roots.map((root) => source.listChildren(root)))).flat();
   const folders = children.filter(isFolder).sort(compareByName);
   return Promise.all(
-    folders.map(async ({ id, name }) => {
-      const kind = (await getWork(id, roots))?.info.kind;
-      return kind ? { id, name, kind } : { id, name };
+    folders.map(async (folder) => {
+      const kind = (await getWork(folder.id, roots))?.info.kind;
+      return {
+        id: folder.id,
+        name: folder.name,
+        ...(kind && { kind }),
+        ...(isPrivateWork(folder) && { private: true }),
+      };
     }),
   );
 }
@@ -75,7 +86,7 @@ export async function getWork(
   const children = await source.listChildren(workId);
   const infoFile = children.find(isInfoFile);
   return {
-    work: { id: file.id, name: file.name },
+    work: { id: file.id, name: file.name, ...(isPrivateWork(file) && { private: true }) },
     info: infoFile ? await readWorkInfo(infoFile.id) : {},
     episodes: buildEpisodes(workId, children),
   };

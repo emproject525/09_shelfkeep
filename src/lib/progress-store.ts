@@ -78,27 +78,6 @@ export function isProgressEnabled(): boolean {
   return isFakeStore() || !!env.progressStore;
 }
 
-/** 계정의 모든 작품 기록 (workId → 기록). 실패하면 빈 객체. */
-export async function getAllProgress(email: string): Promise<Record<string, ReadingProgress>> {
-  if (!isProgressEnabled()) {
-    return {};
-  }
-  try {
-    const flat = (await run(['HGETALL', keyOf(email)])) as unknown[] | null;
-    const result: Record<string, ReadingProgress> = {};
-    for (let i = 0; flat && i < flat.length; i += 2) {
-      const progress = parseStoredProgress(flat[i + 1]);
-      if (progress) {
-        result[String(flat[i])] = progress;
-      }
-    }
-    return result;
-  } catch (error) {
-    warnOnce(error);
-    return {};
-  }
-}
-
 /** 한 작품의 기록. 없거나 실패하면 null. */
 export async function getWorkProgress(
   email: string,
